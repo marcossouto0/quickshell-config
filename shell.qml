@@ -18,6 +18,7 @@ import "theme-switcher"
 import "wallpaper"
 import "wallpicker"      // Seletor de papel de parede — pra remover: apague esta linha, a "WallPicker {" e a pasta wallpicker/
 import "osd"
+import "clipboard"       // Histórico da área de transferência — pra remover: apague esta linha, a "ClipboardPanel {" e a pasta clipboard/
 import "monitor-manager"
 import "idle-inhibitor"
 import "overview"
@@ -32,6 +33,7 @@ Scope {
   WallpaperManager { theme: ts.theme }
   WallPicker { theme: ts.theme }   // Seletor de papel de parede (wallpicker/) — ver README
   OSD { theme: ts.theme }
+  ClipboardPanel { theme: ts.theme }   // Área de transferência (clipboard/) — ver README
   LayoutOSD { theme: ts.theme }
   Overview { theme: ts.theme }
   ControlCenter { theme: ts.theme }

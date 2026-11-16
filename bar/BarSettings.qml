@@ -30,6 +30,9 @@ Singleton {
   property alias showRam: adapter.showRam
   property alias showGpu: adapter.showGpu
   property alias showDisk: adapter.showDisk
+  // Histórico da área de transferência (pasta clipboard/)
+  property alias clipboardEnabled: adapter.clipboardEnabled
+  property alias clipboardAutoPaste: adapter.clipboardAutoPaste   // Enter cola no app (senão só copia)
   property alias showNetwork: adapter.showNetwork
   // o que a pílula de rede mostra (só o ícone => ele vai pro grupo de botões rápidos)
   property alias netShowIcon: adapter.netShowIcon
@@ -107,6 +110,8 @@ Singleton {
     showRam: true,
     showGpu: true,
     showDisk: true,
+    clipboardEnabled: true,
+    clipboardAutoPaste: true,
     showNetwork: true,
     netShowIcon: true,
     netShowName: false,
@@ -190,6 +195,8 @@ Singleton {
       property bool showRam: true
       property bool showGpu: true
       property bool showDisk: true
+      property bool clipboardEnabled: true
+      property bool clipboardAutoPaste: true
       property bool showNetwork: true
       property bool netShowIcon: true       // pílula de rede: ícone
       property bool netShowName: false      // nome da rede (SSID) ou da interface

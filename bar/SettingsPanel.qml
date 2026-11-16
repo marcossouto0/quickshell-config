@@ -119,6 +119,10 @@ Column {
         { key: "netShowUp", label: "Upload", desc: "Velocidade de envio ao vivo (↑)", ic: "󰕒", col: "accentPrimary" },
         { key: "netUnitFull", label: "Unidades completas", desc: "Ligado: “1.2 MB/s”; desligado: “1.2M” (mais curto)", ic: "󰆙", col: "textSecondary" }
       ], note: "Só com o Ícone ligado, ele sai da pílula e vai pro grupo de botões rápidos." },
+      { title: "Área de transferência", items: [
+        { key: "clipboardEnabled", label: "Histórico da área de transferência", desc: "SUPER+C; texto e imagens do clipse, com busca e fixados", ic: "󰅌", col: "accentPrimary" },
+        { key: "clipboardAutoPaste", label: "Enter cola direto no app", desc: "Desligado: Enter só copia (aí é só dar Ctrl+V)", ic: "󰆒", col: "accentGreen" }
+      ]},
       { title: "Ferramentas", items: [
         { key: "showPomodoro", label: "Pomodoro", desc: "Timer de foco e pausas", ic: "󰔛", col: "accentOrange" },
         { key: "showGameMode", label: "Modo jogo", desc: "Botão que desliga animações e efeitos", ic: "󰊗", col: "accentGreen" },

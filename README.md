@@ -175,6 +175,19 @@ Tudo na pasta `wallpicker/` (`WallPicker.qml` = janela, `WallState.qml` = lista/
 - Código: `mediaPill` em `bar/Bar.qml` (`onClicked`). O botão direito na pílula não abre as configurações,
   só o botão direito num espaço vazio da barra faz isso.
 
+## Área de transferência (SUPER+C)
+Tudo na pasta `clipboard/` (`ClipboardPanel.qml` = janela, `ClipState.qml` = dados/ações, `paste.sh` = colar).
+- Abre com **SUPER+C** ou `quickshell ipc call clipboard toggle | open | close` (o bind antigo da TUI do clipse ficou comentado no `binds.lua`).
+- Usa o histórico do **clipse**, que já roda no login (`clipse -listen` no `startup.lua` liga os `wl-paste --watch` de texto e imagem).
+  Não precisa do cliphist.
+- Texto e imagens (miniatura); digite pra buscar; ↑/↓ escolhem.
+- **Enter** (ou clique) copia e cola no app focado. Terminais recebem Ctrl+Shift+V, o resto Ctrl+V; isso vai pelo próprio Hyprland
+  (`hl.dsp.send_shortcut`), sem wtype. **Shift+Enter** só copia. Dá pra desligar o colar em ⚙ → Módulos.
+- **Ctrl+P** ou 󰤱 fixa (fica no topo, em `~/.local/state/quickshell/clipboard-pins.json`; imagens são copiadas pra `clipboard-pins/`).
+- **Del** ou 󰆴 apaga um item; "Limpar tudo" (clique 2×) roda `clipse -clear` e os fixados ficam.
+- Desligar: ⚙ → Módulos → Área de transferência. **Remover:** `git revert <hash>` (ou apague `clipboard/` e as 2 linhas marcadas
+  no `shell.qml`) e no `binds.lua` volte a linha antiga do SUPER+C.
+
 ## Visão geral (Alt+Tab)
 
 - `overview/Overview.qml` guarda o estado (aberta, seleção, arraste) e faz as chamadas ao Hyprland;
