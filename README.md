@@ -249,7 +249,10 @@ Substitui o rofi do preset. Tudo na pasta `launcher/` (`Launcher.qml` = janela/b
   ⚙ → Módulos → "Mostrar apps só do KDE/GNOME".
 - Busca aproximada no nome, nome genérico, palavras-chave (pt_BR também) e comando; sem acento conta igual.
   Os mais abertos sobem (`~/.local/state/quickshell/launcher-usage.json`).
-- ↑/↓ (ou Ctrl+N/P), PgUp/PgDn, Enter abre, Esc fecha, clique abre.
+- ↑/↓ (ou Ctrl+J/K, Ctrl+N), PgUp/PgDn, Enter abre, Esc fecha, clique abre.
+- **Fixar apps:** botão direito no app ou **Ctrl+P** no selecionado (de novo pra soltar). Com a busca vazia eles ficam em
+  "Fixados" no topo (com 󰐃), na ordem que você escolher com **Ctrl+Shift+↑/↓**; na busca, os fixados sobem na lista.
+  Salvo em `~/.local/state/quickshell/launcher-pins.json`. (Ctrl+P agora fixa; pra subir/descer use as setas ou Ctrl+K/J/N.)
 - **`=`** calculadora (`=2^10/4+sqrt(16)`, aceita vírgula; Enter copia o resultado).
 - **`>`** roda um comando (Ctrl+Enter roda no kitty e espera um Enter).
 - **`:`** lista as janelas abertas e pula pra ela (dá pra desligar em ⚙ → Módulos).

@@ -3,6 +3,7 @@
 // Lista os apps de todas as pastas XDG (scan.sh: ~/.local/share, /usr/share, flatpak, snap),
 // respeitando NoDisplay/Hidden/OnlyShowIn/NotShowIn/TryExec. Busca aproximada no nome, nome
 // genérico, palavras-chave e comando; os que você mais abre sobem (~/.local/state/quickshell/launcher-usage.json).
+// Fixar: botão direito ou Ctrl+P; Ctrl+Shift+↑/↓ reordena (~/.local/state/quickshell/launcher-pins.json).
 // Prefixos: "=" calculadora (Enter copia), ">" roda um comando (Ctrl+Enter roda no terminal), ":" janelas abertas.
 // Teclado só fica preso enquanto está aberto. Remover: README "Lançador".
 
@@ -23,6 +24,7 @@ Scope {
   property string query: ""
   property var apps: []          // [{ id, name, generic, keywords, exec, icon, terminal }]
   property var usage: ({})       // { id: { n, t } }
+  property var pins: []          // ids fixados, na ordem que aparecem
   property var windows: []       // hyprctl clients (só pro ":")
   readonly property string home: Quickshell.env("HOME")
   readonly property string mode: query.startsWith("=") ? "calc" : query.startsWith(">") ? "run" : (query.startsWith(":") && BarSettings.launcherWindows) ? "win" : "apps"
@@ -74,6 +76,24 @@ Scope {
     usage = u;
     usageFile.setText(JSON.stringify(u));
   }
+  // ---------- fixados ----------
+  FileView {
+    id: pinsFile
+    path: root.home + "/.local/state/quickshell/launcher-pins.json"
+    printErrors: false
+    onLoaded: { try { root.pins = JSON.parse(text()).pins || []; } catch (e) { } }
+  }
+  function savePins(p) { pins = p; pinsFile.setText(JSON.stringify({ pins: p }, null, 2)); }
+  function togglePin(id) { savePins(pins.indexOf(id) >= 0 ? pins.filter(x => x !== id) : pins.concat([id])); }
+  // d = -1 sobe, +1 desce; devolve a nova posição (ou -1)
+  function movePin(id, d) {
+    const i = pins.indexOf(id), j = i + d;
+    if (i < 0 || j < 0 || j >= pins.length) return -1;
+    const p = pins.slice(); p[i] = p[j]; p[j] = id;
+    savePins(p);
+    return j;
+  }
+
   function freq(id) {
     const u = usage[id];
     if (!u) return 0;
@@ -113,6 +133,16 @@ Scope {
         .map(w => ({ kind: "win", name: w.title || w.class, generic: w.class + " · área " + w.workspace.name, icon: iconFor(w.class), address: w.address }));
     }
     const q = norm(query.trim());
+    if (!q) {
+      // busca vazia: "Fixados" (na ordem escolhida) e depois o resto
+      const byId = {};
+      for (const a of apps) byId[a.id] = a;
+      const top = pins.filter(id => byId[id]).map(id => { const a = byId[id]; return { kind: "app", app: a, name: a.name, generic: a.generic, icon: a.icon, pinned: true, sec: "Fixados" }; });
+      const rest = apps.filter(a => pins.indexOf(a.id) < 0)
+        .map(a => ({ kind: "app", app: a, name: a.name, generic: a.generic, icon: a.icon, pinned: false, sec: top.length ? "Todos os apps" : "", s: freq(a.id) }));
+      rest.sort((x, y) => y.s - x.s || x.name.localeCompare(y.name));
+      return top.concat(rest);
+    }
     const list = [];
     for (const a of apps) {
       let s = 0;
@@ -120,7 +150,8 @@ Scope {
         s = Math.max(score(norm(a.name), q, true) * 3, score(norm(a.generic), q, false) * 2, score(norm(a.keywords), q, false) * 1.5, score(norm(a.exec.split(" ")[0].split("/").pop()), q, false));
         if (s <= 0) continue;
       }
-      list.push({ kind: "app", app: a, name: a.name, generic: a.generic, icon: a.icon, s: s + freq(a.id) * (q ? 25 : 1000) });
+      const pin = pins.indexOf(a.id) >= 0;
+      list.push({ kind: "app", app: a, name: a.name, generic: a.generic, icon: a.icon, pinned: pin, sec: "", s: s + freq(a.id) * 25 + (pin ? 150 : 0) });
     }
     list.sort((x, y) => y.s - x.s || x.name.localeCompare(y.name));
     return list;
@@ -220,8 +251,22 @@ Scope {
             onTextChanged: { root.query = text; list.currentIndex = 0; }
             Keys.onPressed: (ev) => {
               if (ev.key === Qt.Key_Escape) { root.open = false; ev.accepted = true; }
-              else if (ev.key === Qt.Key_Down || (ev.key === Qt.Key_N && ev.modifiers & Qt.ControlModifier)) { list.incrementCurrentIndex(); ev.accepted = true; }
-              else if (ev.key === Qt.Key_Up || (ev.key === Qt.Key_P && ev.modifiers & Qt.ControlModifier)) { list.decrementCurrentIndex(); ev.accepted = true; }
+              else if ((ev.key === Qt.Key_Up || ev.key === Qt.Key_Down) && (ev.modifiers & Qt.ControlModifier) && (ev.modifiers & Qt.ShiftModifier)) {
+                // reordena os fixados (só com a busca vazia, onde eles aparecem em ordem)
+                const r = root.results[list.currentIndex];
+                if (root.query.trim() === "" && r && r.pinned) {
+                  const j = root.movePin(r.app.id, ev.key === Qt.Key_Up ? -1 : 1);
+                  if (j >= 0) list.currentIndex = j;
+                }
+                ev.accepted = true;
+              }
+              else if (ev.key === Qt.Key_P && (ev.modifiers & Qt.ControlModifier)) {
+                const r = root.results[list.currentIndex];
+                if (r && r.kind === "app") root.togglePin(r.app.id);
+                ev.accepted = true;
+              }
+              else if (ev.key === Qt.Key_Down || ((ev.key === Qt.Key_N || ev.key === Qt.Key_J) && ev.modifiers & Qt.ControlModifier)) { list.incrementCurrentIndex(); ev.accepted = true; }
+              else if (ev.key === Qt.Key_Up || (ev.key === Qt.Key_K && ev.modifiers & Qt.ControlModifier)) { list.decrementCurrentIndex(); ev.accepted = true; }
               else if (ev.key === Qt.Key_PageDown) { list.currentIndex = Math.min(list.count - 1, list.currentIndex + 8); ev.accepted = true; }
               else if (ev.key === Qt.Key_PageUp) { list.currentIndex = Math.max(0, list.currentIndex - 8); ev.accepted = true; }
               else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { root.activate(root.results[list.currentIndex], ev.modifiers & Qt.ControlModifier); ev.accepted = true; }
@@ -237,12 +282,24 @@ Scope {
         ListView {
           id: list
           width: parent.width
-          height: Math.min(contentHeight, 8 * 46)
+          height: Math.min(contentHeight, 8 * 46 + 44)
           visible: count > 0
           clip: true
           model: root.results
           boundsBehavior: Flickable.StopAtBounds
           highlightMoveDuration: 0
+          section.property: "sec"
+          section.delegate: Item {
+            required property string section
+            width: list.width
+            height: section === "" ? 0 : 22
+            Text {
+              visible: parent.section !== ""
+              x: 8; anchors.bottom: parent.bottom; anchors.bottomMargin: 3
+              text: (parent.section === "Fixados" ? "󰐃  " : "") + parent.section
+              color: root.theme.accentPrimary; font.pixelSize: 10; font.bold: true; font.family: root.font
+            }
+          }
           delegate: Rectangle {
             id: row
             required property var modelData
@@ -256,8 +313,15 @@ Scope {
               implicitSize: 30
               source: Quickshell.iconPath(row.modelData.icon || "", "application-x-executable")
             }
+            Text {
+              id: pinMark
+              visible: !!row.modelData.pinned
+              anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
+              text: "󰐃"
+              color: root.theme.accentOrange; font.pixelSize: 13; font.family: root.font
+            }
             Column {
-              anchors.left: ic.right; anchors.leftMargin: 10; anchors.right: parent.right; anchors.rightMargin: 10
+              anchors.left: ic.right; anchors.leftMargin: 10; anchors.right: pinMark.visible ? pinMark.left : parent.right; anchors.rightMargin: 10
               anchors.verticalCenter: parent.verticalCenter
               Text {
                 width: parent.width; elide: Text.ElideRight
@@ -273,8 +337,12 @@ Scope {
             }
             MouseArea {
               anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+              acceptedButtons: Qt.LeftButton | Qt.RightButton
               onEntered: list.currentIndex = row.index
-              onClicked: root.activate(row.modelData, false)
+              onClicked: (m) => {
+                if (m.button === Qt.RightButton) { if (row.modelData.kind === "app") root.togglePin(row.modelData.app.id); }
+                else root.activate(row.modelData, false);
+              }
             }
           }
         }
@@ -283,6 +351,13 @@ Scope {
           width: parent.width; horizontalAlignment: Text.AlignHCenter; bottomPadding: 4
           text: root.mode === "calc" ? "Conta inválida" : root.mode === "run" ? "Digite um comando" : "Nada encontrado"
           color: root.theme.textMuted; font.pixelSize: 12; font.family: root.font
+        }
+        // dica dos atalhos
+        Text {
+          visible: root.mode === "apps"
+          width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+          text: "Enter abre · Ctrl+P ou botão direito fixa · Ctrl+Shift+↑↓ reordena fixados · Esc fecha"
+          color: root.theme.textMuted; font.pixelSize: 9; font.family: root.font
         }
       }
     }
