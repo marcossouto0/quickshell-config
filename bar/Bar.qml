@@ -646,6 +646,23 @@ Scope {
                 font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
+              // velocidade ao vivo (NetSpeed.qml). Largura fixa (medida com "↓ 999 KB/s")
+              // pra barra não "pular" quando o número muda.
+              TextMetrics { id: netRateMetrics; text: "↓ 999 KB/s"; font.pixelSize: BarSettings.px(10); font.family: root.font }
+              Repeater {
+                model: BarSettings.showNetSpeed && SystemInfo.networkType !== "disconnected"
+                       ? [["↓", NetSpeed.down, root.theme.accentGreen], ["↑", NetSpeed.up, root.theme.accentPrimary]] : []
+                Text {
+                  required property var modelData
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: netRateMetrics.width + 2
+                  horizontalAlignment: Text.AlignRight
+                  text: modelData[0] + " " + NetSpeed.fmtRate(modelData[1])
+                  color: modelData[1] > 1024 ? modelData[2] : root.theme.textSecondary
+                  font.pixelSize: BarSettings.px(10)
+                  font.family: root.font
+                }
+              }
             }
 
             // Temperature
@@ -1367,7 +1384,10 @@ Scope {
             property var wifi: []
             property bool loading: false
 
-            onOpenChanged: if (open) { loading = true; netDetailProc.running = true; }
+            onOpenChanged: {
+              if (open) { loading = true; netDetailProc.running = true; NetSpeed.popupRefs++; }
+              else NetSpeed.popupRefs = Math.max(0, NetSpeed.popupRefs - 1);
+            }
 
             function splitNm(line) {
               const out = [];
@@ -1484,6 +1504,76 @@ Scope {
                     font.family: root.font
                   }
                 }
+              }
+            }
+
+            Rectangle { width: parent.width; height: 1; color: root.theme.bgBorder }
+
+            // ---- Uso da rede (NetSpeed.qml): velocidade ao vivo, gráfico de 60 s e totais ----
+            Item {
+              width: parent.width
+              height: 16
+              Text {
+                text: "Uso da rede" + (NetSpeed.iface ? " · " + NetSpeed.iface : "")
+                color: root.theme.textMuted
+                font.pixelSize: 10
+                font.family: root.font
+              }
+              Text {
+                anchors.right: parent.right
+                text: "<font color='" + root.theme.accentGreen + "'>↓ " + NetSpeed.fmtRate(NetSpeed.down) + "</font>   "
+                      + "<font color='" + root.theme.accentPrimary + "'>↑ " + NetSpeed.fmtRate(NetSpeed.up) + "</font>"
+                textFormat: Text.RichText
+                font.pixelSize: 11
+                font.bold: true
+                font.family: root.font
+              }
+            }
+            // download (verde) e upload (azul) na mesma escala: 100% = maior valor dos últimos 60 s
+            Item {
+              id: netGraph
+              width: parent.width
+              height: 56
+              readonly property real peak: Math.max(1024, Math.max.apply(null, NetSpeed.downHist.concat(NetSpeed.upHist, [0])))
+              HistoryGraph {
+                anchors.fill: parent
+                theme: root.theme
+                capacity: NetSpeed.histSize
+                lineColor: root.theme.accentGreen
+                values: NetSpeed.downHist.map(v => v / netGraph.peak * 100)
+              }
+              HistoryGraph {
+                anchors.fill: parent
+                theme: root.theme
+                color: "transparent"
+                border.width: 0
+                capacity: NetSpeed.histSize
+                lineColor: root.theme.accentPrimary
+                values: NetSpeed.upHist.map(v => v / netGraph.peak * 100)
+              }
+              Text {
+                anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 4
+                text: "pico " + NetSpeed.fmtRate(netGraph.peak)
+                color: root.theme.textMuted
+                font.pixelSize: 9
+                font.family: root.font
+              }
+            }
+            Item {
+              width: parent.width
+              height: 16
+              Text {
+                text: "Total desde o boot"
+                color: root.theme.textMuted
+                font.pixelSize: 10
+                font.family: root.font
+              }
+              Text {
+                anchors.right: parent.right
+                text: "↓ " + NetSpeed.fmtBytes(NetSpeed.rxTotal) + "   ↑ " + NetSpeed.fmtBytes(NetSpeed.txTotal)
+                color: root.theme.textPrimary
+                font.pixelSize: 10
+                font.family: root.font
               }
             }
 

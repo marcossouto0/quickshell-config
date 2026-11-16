@@ -26,6 +26,7 @@ Singleton {
   property alias showGpu: adapter.showGpu
   property alias showDisk: adapter.showDisk
   property alias showNetwork: adapter.showNetwork
+  property alias showNetSpeed: adapter.showNetSpeed
   property alias showTemp: adapter.showTemp
   property alias showMic: adapter.showMic
   property alias showPomodoro: adapter.showPomodoro
@@ -85,6 +86,7 @@ Singleton {
     showGpu: true,
     showDisk: true,
     showNetwork: true,
+    showNetSpeed: true,
     showTemp: true,
     showMic: true,
     showPomodoro: true,
@@ -154,6 +156,7 @@ Singleton {
       property bool showGpu: true
       property bool showDisk: true
       property bool showNetwork: true
+      property bool showNetSpeed: true      // ↓/↑ na pílula de rede
       property bool showTemp: true
       property bool showMic: true
       property bool showPomodoro: true

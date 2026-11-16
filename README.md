@@ -47,6 +47,7 @@ Onde ficam as coisas que você costuma querer mudar:
 | `bar/BarSettings.qml` | Preferências do menu ⚙ (salvas em JSON, aplicadas ao vivo) |
 | `bar/Config.qml` | Fontes, intervalos, comandos e pasta de estado |
 | `bar/SystemInfo.qml` | CPU, RAM, temperatura, GPU, rede, disco, atualizações |
+| `bar/NetSpeed.qml` | Velocidade da rede (↓/↑), gráfico de 60 s e totais (`/proc/net/dev`) |
 | `bar/Weather.qml`, `WeatherPanel.qml` | Clima (Open-Meteo) e o popup dele |
 | `bar/Time.qml` | Hora/data em português |
 | `bar/Pomodoro.qml`, `GameMode.qml`, `KeyboardLayout.qml` | Serviços do Pomodoro, modo jogo e layout de teclado |
@@ -121,6 +122,15 @@ Chame com `quickshell ipc call meumodulo fazAlgo`. Pra usar num atalho, em `~/.c
 **Rodar um comando do Hyprland.** O Hyprland usa config em Lua, então o `hyprctl dispatch` espera Lua:
 `Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "3" })'])`.
 O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tempo real: `hyprctl eval 'hl.config({...})'`.
+
+## Velocidade da rede (pílula de rede)
+- A pílula mostra ↓ download e ↑ upload ao vivo da interface com a rota padrão (cabo: `enp3s0`).
+  Liga/desliga em ⚙ → Módulos → "Velocidade da rede". Clique continua abrindo o popup de rede.
+- O popup de rede ganhou "Uso da rede": interface, velocidade, gráfico dos últimos 60 s
+  (verde = download, azul = upload) e total desde o boot.
+- Código: `bar/NetSpeed.qml` (lê `/proc/net/route` e `/proc/net/dev`, sem processos externos).
+  Intervalo: `netSpeedInterval` em `bar/Config.qml` (1 s). Só roda quando a pílula mostra a velocidade
+  ou o popup está aberto.
 
 ## Pílula de música (barra)
 - Clique esquerdo = play/pause; botão direito = abre o mini player; meio = próxima faixa; roda = volume do player.

@@ -104,6 +104,7 @@ Column {
         { key: "showDisk", label: "Disco", desc: "Espaço usado no /", ic: "󰋊", col: "accentOrange" },
         { key: "showTemp", label: "Temperatura", desc: "Temperatura do processador", ic: "󰔏", col: "accentRed" },
         { key: "showNetwork", label: "Rede", desc: "Conexão atual; clique mostra os detalhes", ic: "󰈀", col: "accentGreen" },
+        { key: "showNetSpeed", label: "Velocidade da rede", desc: "Download e upload ao vivo na pílula de rede", ic: "󰓅", col: "accentGreen" },
         { key: "showVolume", label: "Volume", desc: "Volume do som; rolar ajusta", ic: "\uf028", col: "accentPrimary" },
         { key: "showMic", label: "Microfone", desc: "Clique liga/desliga o mudo", ic: "󰍬", col: "accentGreen" }
       ]},
