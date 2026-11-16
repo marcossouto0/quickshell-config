@@ -17,9 +17,12 @@ Scope {
   signal popupRequested(string name)
 
   // MPRIS active player
+  // player picked by hand in the mini-player (kept while it exists)
+  property var manualPlayer: null
   property var activePlayer: {
     const players = Mpris.players.values;
     if (!players || players.length === 0) return null;
+    if (manualPlayer && players.indexOf(manualPlayer) >= 0) return manualPlayer;
     for (const p of players) {
       if (p.playbackState === MprisPlaybackState.Playing) return p;
     }
@@ -29,7 +32,7 @@ Scope {
   IpcHandler {
     target: "bar"
     function toggle(): void { root.barVisible = !root.barVisible; }
-    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram|gpu|notifications)
+    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram|gpu|notifications|media)
     function popup(name: string): void { root.popupRequested(name); }
   }
 
@@ -273,11 +276,19 @@ Scope {
             }
           }
 
-          // Now Playing (left: play/pause, right: next, middle: previous)
+          // Now Playing (click icon: play/pause, click text: mini-player,
+          // middle: play/pause, right: next, wheel: player volume)
           Pill {
+            id: mediaPill
             theme: root.theme
             hPadding: 8
             visible: root.activePlayer !== null
+            active: barWin.openPopup === "media"
+            onWheeled: (wheel) => {
+              const p = root.activePlayer;
+              if (!p || !p.volumeSupported) return;
+              p.volume = Math.max(0, Math.min(1, p.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05)));
+            }
 
             Accessible.role: Accessible.Button
             Accessible.name: {
@@ -290,8 +301,9 @@ Scope {
             onClicked: (mouse) => {
               if (!root.activePlayer) return;
               if (mouse.button === Qt.RightButton) { if (root.activePlayer.canGoNext) root.activePlayer.next(); }
-              else if (mouse.button === Qt.MiddleButton) { if (root.activePlayer.canGoPrevious) root.activePlayer.previous(); }
-              else root.activePlayer.togglePlaying();
+              else if (mouse.button === Qt.MiddleButton) root.activePlayer.togglePlaying();
+              else if (mouse.x < 26) root.activePlayer.togglePlaying();
+              else barWin.togglePopup("media");
             }
 
             Text {
@@ -314,7 +326,7 @@ Scope {
               font.pixelSize: 11
               font.family: root.font
               elide: Text.ElideRight
-              width: Math.min(implicitWidth, 200)
+              width: Math.min(implicitWidth, barWin.width < 1800 ? 150 : 200)
             }
           }
         }
@@ -744,7 +756,7 @@ Scope {
       PanelWindow {
         id: popupLayer
         screen: barWin.modelData
-        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible
+        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible || mediaPopup.visible
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -2025,6 +2037,311 @@ Scope {
               color: root.theme.textMuted
               font.pixelSize: 9
               font.family: root.font
+            }
+          }
+
+          // ---- Media (MPRIS mini-player) ----
+          BarPopup {
+            id: mediaPopup
+            theme: root.theme
+            anchorItem: mediaPill
+            barWindow: barWin
+            popupWidth: 340
+            open: barWin.openPopup === "media"
+            onCloseRequested: barWin.openPopup = ""
+
+            readonly property var p: root.activePlayer
+            function fmt(sec) {
+              if (!(sec >= 0) || !isFinite(sec)) return "0:00";
+              sec = Math.floor(sec);
+              const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+              return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+            }
+
+            // position is not pushed by MPRIS; refresh it only while visible and playing
+            Timer {
+              interval: 1000
+              repeat: true
+              running: mediaPopup.open && mediaPopup.p !== null && mediaPopup.p.isPlaying
+              triggeredOnStart: true
+              onTriggered: if (mediaPopup.p) mediaPopup.p.positionChanged()
+            }
+            onOpenChanged: if (open && p) p.positionChanged()
+
+            Text {
+              visible: mediaPopup.p === null
+              text: "Nada tocando"
+              color: root.theme.textMuted
+              font.pixelSize: 11
+              font.family: root.font
+            }
+
+            Row {
+              visible: mediaPopup.p !== null
+              width: parent.width
+              spacing: 12
+
+              ClippingRectangle {
+                width: 88; height: 88
+                radius: 10
+                color: root.theme.bgSurface
+                border.width: 1
+                border.color: root.theme.bgBorder
+                Text {
+                  anchors.centerIn: parent
+                  visible: cover.status !== Image.Ready
+                  text: "󰝚"
+                  color: root.theme.textMuted
+                  font.pixelSize: 32
+                  font.family: "JetBrainsMono Nerd Font Propo"
+                }
+                Image {
+                  id: cover
+                  anchors.fill: parent
+                  source: mediaPopup.p ? (mediaPopup.p.trackArtUrl || "") : ""
+                  fillMode: Image.PreserveAspectCrop
+                  asynchronous: true
+                  cache: true
+                  sourceSize.width: 176
+                  sourceSize.height: 176
+                  opacity: status === Image.Ready ? 1 : 0
+                  Behavior on opacity { NumberAnimation { duration: 250 } }
+                }
+              }
+
+              Column {
+                width: parent.width - 100
+                spacing: 3
+                anchors.verticalCenter: parent.verticalCenter
+                Text {
+                  width: parent.width
+                  text: mediaPopup.p ? (mediaPopup.p.trackTitle || "Sem título") : ""
+                  wrapMode: Text.WordWrap
+                  maximumLineCount: 2
+                  elide: Text.ElideRight
+                  color: root.theme.textPrimary
+                  font.pixelSize: 12
+                  font.bold: true
+                  font.family: root.font
+                }
+                Text {
+                  width: parent.width
+                  visible: text !== ""
+                  text: mediaPopup.p ? (mediaPopup.p.trackArtist || "") : ""
+                  elide: Text.ElideRight
+                  color: root.theme.accentPrimary
+                  font.pixelSize: 11
+                  font.family: root.font
+                }
+                Text {
+                  width: parent.width
+                  visible: text !== ""
+                  text: mediaPopup.p ? (mediaPopup.p.trackAlbum || "") : ""
+                  elide: Text.ElideRight
+                  color: root.theme.textSecondary
+                  font.pixelSize: 10
+                  font.family: root.font
+                }
+                Text {
+                  width: parent.width
+                  text: mediaPopup.p ? (mediaPopup.p.identity || "") : ""
+                  elide: Text.ElideRight
+                  color: root.theme.textMuted
+                  font.pixelSize: 9
+                  font.family: root.font
+                }
+              }
+            }
+
+            // progress + seek
+            Column {
+              visible: mediaPopup.p !== null && mediaPopup.p.lengthSupported && mediaPopup.p.length > 0
+              width: parent.width
+              spacing: 3
+              Item {
+                id: seekBar
+                width: parent.width
+                height: 14
+                readonly property real frac: mediaPopup.p && mediaPopup.p.length > 0 ? Math.max(0, Math.min(1, mediaPopup.p.position / mediaPopup.p.length)) : 0
+                readonly property bool canSeek: mediaPopup.p !== null && mediaPopup.p.canSeek
+                Rectangle {
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: parent.width; height: 4; radius: 2
+                  color: root.theme.bgSurface
+                }
+                Rectangle {
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: parent.width * seekBar.frac; height: 4; radius: 2
+                  color: root.theme.accentPrimary
+                  Behavior on width { enabled: !seekMouse.pressed; NumberAnimation { duration: 900 } }
+                }
+                Rectangle {
+                  visible: seekBar.canSeek && (seekMouse.containsMouse || seekMouse.pressed)
+                  x: parent.width * seekBar.frac - width / 2
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: 12; height: 12; radius: 6
+                  color: root.theme.textPrimary
+                }
+                MouseArea {
+                  id: seekMouse
+                  anchors.fill: parent
+                  enabled: seekBar.canSeek
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: (mouse) => {
+                    const p = mediaPopup.p;
+                    if (!p) return;
+                    p.position = Math.max(0, Math.min(1, mouse.x / width)) * p.length;
+                  }
+                }
+              }
+              Item {
+                width: parent.width
+                height: 12
+                Text {
+                  text: mediaPopup.fmt(mediaPopup.p ? mediaPopup.p.position : 0)
+                  color: root.theme.textMuted
+                  font.pixelSize: 9
+                  font.family: root.font
+                }
+                Text {
+                  anchors.right: parent.right
+                  text: mediaPopup.fmt(mediaPopup.p ? mediaPopup.p.length : 0)
+                  color: root.theme.textMuted
+                  font.pixelSize: 9
+                  font.family: root.font
+                }
+              }
+            }
+
+            // controls
+            Item {
+              visible: mediaPopup.p !== null
+              width: parent.width
+              height: 36
+              Row {
+                anchors.centerIn: parent
+                spacing: 10
+                QuickButton {
+                  anchors.verticalCenter: parent.verticalCenter
+                  theme: root.theme
+                  visible: mediaPopup.p !== null && mediaPopup.p.shuffleSupported
+                  icon: "󰒝"
+                  active: mediaPopup.p !== null && mediaPopup.p.shuffle
+                  iconColor: active ? root.theme.accentPrimary : root.theme.textSecondary
+                  onClicked: mediaPopup.p.shuffle = !mediaPopup.p.shuffle
+                }
+                QuickButton {
+                  anchors.verticalCenter: parent.verticalCenter
+                  theme: root.theme
+                  icon: "󰒮"
+                  iconColor: mediaPopup.p && mediaPopup.p.canGoPrevious ? root.theme.textPrimary : root.theme.textMuted
+                  onClicked: if (mediaPopup.p && mediaPopup.p.canGoPrevious) mediaPopup.p.previous()
+                }
+                Rectangle {
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: 36; height: 36; radius: 18
+                  color: playMouse.containsMouse ? Qt.lighter(root.theme.accentPrimary, 1.15) : root.theme.accentPrimary
+                  Behavior on color { ColorAnimation { duration: 120 } }
+                  Text {
+                    anchors.centerIn: parent
+                    text: mediaPopup.p && mediaPopup.p.isPlaying ? "󰏤" : "󰐊"
+                    color: root.theme.bgBase
+                    font.pixelSize: 18
+                    font.family: "JetBrainsMono Nerd Font Propo"
+                  }
+                  MouseArea {
+                    id: playMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: if (mediaPopup.p) mediaPopup.p.togglePlaying()
+                  }
+                }
+                QuickButton {
+                  anchors.verticalCenter: parent.verticalCenter
+                  theme: root.theme
+                  icon: "󰒭"
+                  iconColor: mediaPopup.p && mediaPopup.p.canGoNext ? root.theme.textPrimary : root.theme.textMuted
+                  onClicked: if (mediaPopup.p && mediaPopup.p.canGoNext) mediaPopup.p.next()
+                }
+                QuickButton {
+                  anchors.verticalCenter: parent.verticalCenter
+                  theme: root.theme
+                  visible: mediaPopup.p !== null && mediaPopup.p.loopSupported
+                  readonly property int ls: mediaPopup.p ? mediaPopup.p.loopState : 0
+                  icon: ls === MprisLoopState.Track ? "󰑘" : ls === MprisLoopState.Playlist ? "󰑖" : "󰑗"
+                  active: ls !== MprisLoopState.None
+                  iconColor: active ? root.theme.accentPrimary : root.theme.textSecondary
+                  onClicked: {
+                    const p = mediaPopup.p;
+                    if (!p) return;
+                    p.loopState = p.loopState === MprisLoopState.None ? MprisLoopState.Playlist
+                                : p.loopState === MprisLoopState.Playlist ? MprisLoopState.Track
+                                : MprisLoopState.None;
+                  }
+                }
+              }
+            }
+
+            // player volume
+            Item {
+              visible: mediaPopup.p !== null && mediaPopup.p.volumeSupported
+              width: parent.width
+              height: 18
+              Text {
+                id: pvIcon
+                anchors.verticalCenter: parent.verticalCenter
+                text: "󰕾"
+                color: root.theme.textSecondary
+                font.pixelSize: 13
+                font.family: "JetBrainsMono Nerd Font Propo"
+              }
+              Item {
+                id: pvSlider
+                anchors.left: pvIcon.right
+                anchors.leftMargin: 10
+                anchors.right: pvPct.left
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                height: 14
+                readonly property real v: mediaPopup.p ? Math.max(0, Math.min(1, mediaPopup.p.volume)) : 0
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: root.theme.bgSurface }
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width * pvSlider.v; height: 4; radius: 2; color: root.theme.accentPrimary }
+                MouseArea {
+                  anchors.fill: parent
+                  cursorShape: Qt.PointingHandCursor
+                  function setFrom(x) { if (mediaPopup.p) mediaPopup.p.volume = Math.max(0, Math.min(1, x / width)); }
+                  onPressed: (mouse) => setFrom(mouse.x)
+                  onPositionChanged: (mouse) => { if (pressed) setFrom(mouse.x); }
+                }
+              }
+              Text {
+                id: pvPct
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: Math.round(pvSlider.v * 100) + "%"
+                color: root.theme.textMuted
+                font.pixelSize: 9
+                font.family: root.font
+              }
+            }
+
+            // choose player when more than one
+            Flow {
+              visible: Mpris.players.values.length > 1
+              width: parent.width
+              spacing: 4
+              Repeater {
+                model: Mpris.players.values
+                BarButton {
+                  required property var modelData
+                  theme: root.theme
+                  text: modelData.identity || "Player"
+                  highlighted: root.activePlayer === modelData
+                  onClicked: root.manualPlayer = modelData
+                }
+              }
             }
           }
 
