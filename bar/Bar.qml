@@ -357,24 +357,30 @@ Scope {
           anchors.verticalCenter: parent.verticalCenter
           spacing: 8
 
-          // Weather (hidden when offline)
+          // Weather (hidden until the first result / cache is available)
           Pill {
             id: weatherPill
             theme: root.theme
-            visible: SystemInfo.weatherAvailable
+            visible: Weather.available
             active: barWin.openPopup === "weather"
             onClicked: barWin.togglePopup("weather")
             Accessible.role: Accessible.Button
-            Accessible.name: "Clima: " + SystemInfo.weatherTemp + " " + SystemInfo.weatherDesc
+            Accessible.name: "Clima: " + Weather.current.temp + " graus, " + Weather.desc(Weather.current.code)
 
             Text {
               anchors.verticalCenter: parent.verticalCenter
-              text: SystemInfo.weatherIcon
-              font.pixelSize: 12
+              text: Weather.icon(Weather.current.code, Weather.current.isDay)
+              color: {
+                const k = Weather.kind(Weather.current.code);
+                return k === "sun" ? (Weather.current.isDay ? root.theme.accentOrange : root.theme.textPrimary)
+                     : k === "rain" ? root.theme.accentCyan : k === "storm" ? root.theme.accentPrimary : root.theme.textSecondary;
+              }
+              font.pixelSize: 14
+              font.family: "JetBrainsMono Nerd Font Propo"
             }
             Text {
               anchors.verticalCenter: parent.verticalCenter
-              text: SystemInfo.weatherTemp
+              text: Weather.current.temp + "°"
               color: root.theme.textPrimary
               font.pixelSize: 11
               font.family: root.font
@@ -2639,43 +2645,14 @@ Scope {
             theme: root.theme
             anchorItem: weatherPill
             barWindow: barWin
-            popupWidth: 240
+            popupWidth: 380
             open: barWin.openPopup === "weather"
             onCloseRequested: barWin.openPopup = ""
 
-            Row {
-              spacing: 10
-              Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: SystemInfo.weatherIcon
-                font.pixelSize: 26
-              }
-              Column {
-                anchors.verticalCenter: parent.verticalCenter
-                Text {
-                  text: SystemInfo.weatherTemp
-                  color: root.theme.textPrimary
-                  font.pixelSize: 16
-                  font.family: root.font
-                  font.bold: true
-                }
-                Text {
-                  width: 170
-                  wrapMode: Text.WordWrap
-                  text: SystemInfo.weatherDesc
-                  color: root.theme.textSecondary
-                  font.pixelSize: 11
-                  font.family: root.font
-                }
-              }
-            }
-            Text {
+            WeatherPanel {
               width: parent.width
-              text: "󰍎 " + SystemInfo.weatherLocation
-              elide: Text.ElideRight
-              color: root.theme.textMuted
-              font.pixelSize: 10
-              font.family: root.font
+              theme: root.theme
+              font: root.font
             }
           }
         }

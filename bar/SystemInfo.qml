@@ -20,12 +20,6 @@ Singleton {
   property string diskUsage: ""
   property string diskDetail: ""
 
-  // Weather (wttr.in)
-  property bool weatherAvailable: false
-  property string weatherIcon: ""
-  property string weatherTemp: ""
-  property string weatherDesc: ""
-  property string weatherLocation: ""
 
   // Updates
   property bool updatesChecked: false
@@ -256,41 +250,6 @@ Singleton {
     running: true
     repeat: true
     onTriggered: diskProc.running = true
-  }
-
-  // ---------- Weather (wttr.in, every 30 min, hidden if offline) ----------
-  Process {
-    id: weatherProc
-    command: ["curl", "-sf", "-m", "10", "https://wttr.in/?format=%c|%t|%C|%l&lang=pt"]
-    running: true
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const parts = text.trim().split("|");
-        if (parts.length < 4 || text.indexOf("<") >= 0 || text.indexOf("Unknown") >= 0) {
-          root.weatherAvailable = false;
-          return;
-        }
-        root.weatherIcon = parts[0].trim();
-        root.weatherTemp = parts[1].trim().replace(/^\+/, "");
-        root.weatherDesc = parts[2].trim();
-        root.weatherLocation = parts[3].trim();
-        root.weatherAvailable = root.weatherTemp !== "";
-      }
-    }
-    onExited: (code) => { if (code !== 0) { root.weatherAvailable = false; weatherRetry.start(); } }
-  }
-
-  Timer {
-    id: weatherRetry
-    interval: 300000
-    onTriggered: weatherProc.running = true
-  }
-
-  Timer {
-    interval: 1800000
-    running: true
-    repeat: true
-    onTriggered: weatherProc.running = true
   }
 
   // ---------- Updates (pacman via checkupdates + AUR via yay/paru, every hour) ----------
