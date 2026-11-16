@@ -24,11 +24,11 @@ Singleton {
   ]
 
   // e.g. "14:05", "14:05:09", "2:05 PM"
-  readonly property string timeString: Qt.formatDateTime(clock.date,
+  readonly property string timeString: Qt.formatDateTime(clock.date || new Date(),
     (BarSettings.clock24h ? "HH:mm" : "h:mm") + (BarSettings.clockSeconds ? ":ss" : "") + (BarSettings.clock24h ? "" : " AP"))
 
   readonly property string dateString: {
-    const d = clock.date, f = BarSettings.dateFormat;
+    const d = clock.date || new Date(), f = BarSettings.dateFormat;
     const dd = String(d.getDate()).padStart(2, "0"), mm = String(d.getMonth() + 1).padStart(2, "0");
     if (f === "none") return "";
     if (f === "numeric") return dd + "/" + mm;
@@ -40,7 +40,7 @@ Singleton {
 
   // e.g. "segunda-feira, 16 de novembro de 2026"
   readonly property string longDateString: {
-    const d = clock.date;
+    const d = clock.date || new Date();
     return weekdaysLong[d.getDay()] + ", " + d.getDate() + " de " + monthsLong[d.getMonth()] + " de " + d.getFullYear();
   }
 

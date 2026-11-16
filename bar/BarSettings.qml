@@ -30,6 +30,7 @@ Singleton {
   property alias showTray: adapter.showTray
   property alias showLayout: adapter.showLayout
   property alias layoutOsd: adapter.layoutOsd
+  property alias overviewLive: adapter.overviewLive
   property alias position: adapter.position
   property alias floating: adapter.floating
   property alias opacity: adapter.opacity
@@ -75,6 +76,7 @@ Singleton {
     showTray: true,
     showLayout: true,
     layoutOsd: true,
+    overviewLive: true,
     position: "top",
     floating: true,
     opacity: 0.85,
@@ -134,6 +136,7 @@ Singleton {
       property bool showTray: true
       property bool showLayout: true
       property bool layoutOsd: true
+      property bool overviewLive: true
       property string position: "top"
       property bool floating: true
       property real opacity: 0.85

@@ -15,6 +15,7 @@ import "wallpaper"
 import "osd"
 import "monitor-manager"
 import "idle-inhibitor"
+import "overview"
 
 Scope {
   ThemeSwitcher { id: ts }
@@ -24,6 +25,7 @@ Scope {
   WallpaperManager { theme: ts.theme }
   OSD { theme: ts.theme }
   LayoutOSD { theme: ts.theme }
+  Overview { theme: ts.theme }
   MonitorManager { theme: ts.theme }
   CaffeineToggle { theme: ts.theme }
 }

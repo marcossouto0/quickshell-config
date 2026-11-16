@@ -76,7 +76,8 @@ Column {
         { key: "showGameMode", label: "Modo jogo", ic: "󰊗", col: "accentGreen" },
         { key: "showNotifications", label: "Notificações", ic: "󰂚", col: "textPrimary" },
         { key: "showTray", label: "Bandeja", ic: "\uf0c9", col: "textSecondary" },
-        { key: "layoutOsd", label: "OSD de layout", ic: "󰌌", col: "accentCyan" }
+        { key: "layoutOsd", label: "OSD de layout", ic: "󰌌", col: "accentCyan" },
+        { key: "overviewLive", label: "Miniaturas (Alt+Tab)", ic: "󰕰", col: "accentPrimary" }
       ]
       SToggle {
         required property var modelData
