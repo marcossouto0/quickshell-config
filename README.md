@@ -238,6 +238,26 @@ Tudo na pasta `gameoverlay/` (`GameOverlay.qml`).
   abrindo a central). "Ocultar o que está na central" tira da barra volume, rede, microfone e modo jogo
   (`BarSettings.ccHides`), independente do ícone.
 
+## Lançador de apps (SUPER+ESPAÇO)
+Substitui o rofi do preset. Tudo na pasta `launcher/` (`Launcher.qml` = janela/busca, `scan.sh` = lista os `.desktop`).
+- **SUPER+ESPAÇO** ou `quickshell ipc call launcher toggle | open | close`. Também dá pra abrir já com um texto:
+  `quickshell ipc call launcher search "=2*3"`.
+- Lê **todas** as pastas: `~/.local/share/applications`, as do `XDG_DATA_DIRS` (`/usr/share`, `/usr/local/share`), as do flatpak
+  (`/var/lib/flatpak/exports/share` e `~/.local/share/flatpak/exports/share`) e a do snap, mesmo se não estiverem no ambiente.
+- Respeita NoDisplay, Hidden, TryExec, OnlyShowIn e NotShowIn (como o rofi). Pra ver também os apps "só do KDE"
+  (Info Center, Editor de menu, Seletor de emoji, Central de boas-vindas, Configurações do sistema [versão Plasma]):
+  ⚙ → Módulos → "Mostrar apps só do KDE/GNOME".
+- Busca aproximada no nome, nome genérico, palavras-chave (pt_BR também) e comando; sem acento conta igual.
+  Os mais abertos sobem (`~/.local/state/quickshell/launcher-usage.json`).
+- ↑/↓ (ou Ctrl+N/P), PgUp/PgDn, Enter abre, Esc fecha, clique abre.
+- **`=`** calculadora (`=2^10/4+sqrt(16)`, aceita vírgula; Enter copia o resultado).
+- **`>`** roda um comando (Ctrl+Enter roda no kitty e espera um Enter).
+- **`:`** lista as janelas abertas e pula pra ela (dá pra desligar em ⚙ → Módulos).
+- Apps com `Terminal=true` abrem no kitty.
+- O lançador antigo (`app-launcher/`) ficou comentado no `shell.qml` (os dois usam o IPC `launcher`).
+- Desligar: ⚙ → Módulos → Lançador de apps. **Remover:** `git revert <hash>` (volta o `app-launcher/`) e no `binds.lua`
+  volte a linha antiga do SUPER+SPACE (rofi).
+
 ## Notificações
 
 - Cartão: ícone e nome do app, tempo relativo, título, texto com markup (`<b>`, `<i>`, links; "mostrar mais"

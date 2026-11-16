@@ -139,6 +139,11 @@ Column {
         { key: "showLayout", label: "Layout do teclado", desc: "Indicador BR/US na barra; clique troca", ic: "\uf11c", col: "accentCyan" },
         { key: "layoutOsd", label: "Popup ao trocar o layout", desc: "Cartão rápido no meio da tela", ic: "󰌌", col: "accentCyan" }
       ]},
+      { title: "Lançador de apps", items: [
+        { key: "launcherEnabled", label: "Lançador de apps", desc: "SUPER+ESPAÇO; = calcula, > roda comando", ic: "󰀻", col: "accentPrimary" },
+        { key: "launcherWindows", label: "Prefixo : pra janelas", desc: "Digite : pra buscar e pular pra uma janela aberta", ic: "", col: "accentGreen" },
+        { key: "launcherAllDesktops", label: "Mostrar apps só do KDE/GNOME", desc: "Inclui os que pedem outra área de trabalho (OnlyShowIn), ex.: Info Center", ic: "󰀲", col: "accentOrange" }
+      ]},
       { title: "Visão geral (Alt+Tab)", items: [
         { key: "overviewLive", label: "Miniaturas ao vivo", desc: "Mostra o conteúdo das janelas; desligado = só ícone e título", ic: "󰕰", col: "accentPrimary" }
       ]},

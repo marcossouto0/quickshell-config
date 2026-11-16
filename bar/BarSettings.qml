@@ -55,6 +55,10 @@ Singleton {
   property alias showLayout: adapter.showLayout
   property alias layoutOsd: adapter.layoutOsd
   property alias overviewLive: adapter.overviewLive
+  // Lançador de apps (pasta launcher/)
+  property alias launcherEnabled: adapter.launcherEnabled
+  property alias launcherWindows: adapter.launcherWindows         // prefixo ":" lista janelas abertas
+  property alias launcherAllDesktops: adapter.launcherAllDesktops // mostra também apps "só do KDE/GNOME" (OnlyShowIn)
   // notificações (aba "Notificações" do menu ⚙)
   property alias notifPosition: adapter.notifPosition     // top-right | top-center | top-left | bottom-right | bottom-left
   property alias notifTimeout: adapter.notifTimeout       // segundos (quando o app não define)
@@ -135,6 +139,9 @@ Singleton {
     showLayout: true,
     layoutOsd: true,
     overviewLive: true,
+    launcherEnabled: true,
+    launcherWindows: true,
+    launcherAllDesktops: false,
     controlCenter: true,
     notifPosition: "top-right",
     notifTimeout: 5,
@@ -223,6 +230,9 @@ Singleton {
       property bool showLayout: true
       property bool layoutOsd: true
       property bool overviewLive: true
+      property bool launcherEnabled: true
+      property bool launcherWindows: true
+      property bool launcherAllDesktops: false
       property bool controlCenter: true
       property string notifPosition: "top-right"
       property int notifTimeout: 5

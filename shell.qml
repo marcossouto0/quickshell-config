@@ -12,7 +12,8 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "bar"
-import "app-launcher"
+// import "app-launcher"   // lançador antigo — trocado pelo launcher/ (os dois usam o IPC "launcher")
+import "launcher"        // Lançador de apps — pra remover: apague esta linha e a "Launcher {", e descomente as 2 do AppLauncher
 import "notifications"
 import "theme-switcher"
 import "wallpaper"
@@ -29,7 +30,8 @@ import "dock"            // Dock — pra remover: apague esta linha, a linha "Do
 Scope {
   ThemeSwitcher { id: ts }
   Bar { theme: ts.theme }
-  AppLauncher { theme: ts.theme }
+  // AppLauncher { theme: ts.theme }
+  Launcher { theme: ts.theme }   // Lançador de apps (launcher/) — ver README
   NotificationPopup { theme: ts.theme }
   WallpaperManager { theme: ts.theme }
   WallPicker { theme: ts.theme }   // Seletor de papel de parede (wallpicker/) — ver README
