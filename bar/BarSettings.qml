@@ -46,6 +46,10 @@ Singleton {
   property alias showMic: adapter.showMic
   property alias showPomodoro: adapter.showPomodoro
   property alias showGameMode: adapter.showGameMode
+  // Overlay pra jogos (pasta gameoverlay/)
+  property alias gameOverlayEnabled: adapter.gameOverlayEnabled
+  property alias gameOverlayAuto: adapter.gameOverlayAuto       // aparece sozinho com o modo jogo
+  property alias gameOverlayCorner: adapter.gameOverlayCorner   // top-left | top-right | bottom-left | bottom-right
   property alias showNotifications: adapter.showNotifications
   property alias showTray: adapter.showTray
   property alias showLayout: adapter.showLayout
@@ -123,6 +127,9 @@ Singleton {
     showMic: true,
     showPomodoro: true,
     showGameMode: true,
+    gameOverlayEnabled: true,
+    gameOverlayAuto: true,
+    gameOverlayCorner: "top-right",
     showNotifications: true,
     showTray: true,
     showLayout: true,
@@ -208,6 +215,9 @@ Singleton {
       property bool showMic: true
       property bool showPomodoro: true
       property bool showGameMode: true
+      property bool gameOverlayEnabled: true
+      property bool gameOverlayAuto: true
+      property string gameOverlayCorner: "top-right"
       property bool showNotifications: true
       property bool showTray: true
       property bool showLayout: true

@@ -128,6 +128,13 @@ Column {
         { key: "showGameMode", label: "Modo jogo", desc: "Botão que desliga animações e efeitos", ic: "󰊗", col: "accentGreen" },
         { key: "showNotifications", label: "Notificações", desc: "Sino com o histórico; clique direito = Não perturbe", ic: "󰂚", col: "textPrimary" }
       ]},
+      { title: "Overlay pra jogos", items: [
+        { key: "gameOverlayEnabled", label: "Overlay pra jogos", desc: "SUPER+G; CPU, GPU, RAM e hora num canto, sem pegar clique", ic: "󰊴", col: "accentGreen" },
+        { key: "gameOverlayAuto", label: "Mostrar com o modo jogo", desc: "Aparece e some junto com o modo jogo", ic: "󰓅", col: "accentOrange" }
+      ], seg: { key: "gameOverlayCorner", options: [
+        { value: "top-left", label: "↖" }, { value: "top-right", label: "↗" },
+        { value: "bottom-left", label: "↙" }, { value: "bottom-right", label: "↘" }
+      ] } },
       { title: "Teclado", items: [
         { key: "showLayout", label: "Layout do teclado", desc: "Indicador BR/US na barra; clique troca", ic: "\uf11c", col: "accentCyan" },
         { key: "layoutOsd", label: "Popup ao trocar o layout", desc: "Cartão rápido no meio da tela", ic: "󰌌", col: "accentCyan" }
@@ -190,6 +197,16 @@ Column {
               checked: BarSettings[modelData.key]
               onToggled: (v) => BarSettings[modelData.key] = v
             }
+          }
+          // seção pode ter um seletor (seg: { key, options }), ex.: canto do overlay
+          SSegment {
+            visible: !!modelData.seg
+            width: modCol.width
+            theme: sp.theme
+            font: sp.font
+            options: modelData.seg ? modelData.seg.options : []
+            current: modelData.seg ? BarSettings[modelData.seg.key] : ""
+            onPicked: (v) => BarSettings[modelData.seg.key] = v
           }
         }
       }

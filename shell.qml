@@ -20,6 +20,7 @@ import "wallpicker"      // Seletor de papel de parede — pra remover: apague e
 import "osd"
 import "clipboard"       // Histórico da área de transferência — pra remover: apague esta linha, a "ClipboardPanel {" e a pasta clipboard/
 import "monitor-manager"
+import "gameoverlay"     // Overlay pra jogos — pra remover: apague esta linha, a "GameOverlay {" e a pasta gameoverlay/
 import "idle-inhibitor"
 import "overview"
 import "controlcenter"
@@ -39,5 +40,6 @@ Scope {
   ControlCenter { theme: ts.theme }
   Dock { theme: ts.theme }   // Dock (dock/) — ver README "Dock"
   MonitorManager { theme: ts.theme }
+  GameOverlay { theme: ts.theme }   // Overlay pra jogos (gameoverlay/) — ver README
   CaffeineToggle { theme: ts.theme }
 }

@@ -208,6 +208,18 @@ Tudo na pasta `clipboard/` (`ClipboardPanel.qml` = janela, `ClipState.qml` = dad
   se for do mesmo workspace, ela passa um instante pelo `special:qsoverview`); área vazia = só mover;
   janela flutuante = vai pro ponto solto (`move({ x, y, relative = false })`, coordenadas globais).
 
+## Overlay pra jogos (SUPER+G)
+Tudo na pasta `gameoverlay/` (`GameOverlay.qml`).
+- Caixinha transparente no canto do monitor focado: **CPU** (uso + temp), **GPU** (uso + temp), **RAM** e hora.
+- Não pega clique nem teclado (o mouse passa direto pro jogo).
+- **SUPER+G** ou `quickshell ipc call gameoverlay toggle | open | close`.
+- "Mostrar com o modo jogo" (⚙ → Módulos, ligado por padrão): aparece/some junto com o modo jogo. O canto (↖ ↗ ↙ ↘) também fica lá.
+- Leve: usa os números que o `bar/SystemInfo` já lê pra barra. Só a temperatura da GPU e o relógio são lidos a mais, e só com o overlay na tela.
+- **FPS** não aparece aqui: o Quickshell não tem como saber o FPS de outro programa. Pra FPS dentro do jogo use o MangoHud
+  (`sudo pacman -S mangohud lib32-mangohud`; na Steam: opções de inicialização `mangohud %command%`).
+- Desligar: ⚙ → Módulos → Overlay pra jogos. **Remover:** `git revert <hash>` (ou apague `gameoverlay/` e as 2 linhas marcadas
+  no `shell.qml`) e tire o bind SUPER+G do `binds.lua`.
+
 ## Central de controle (SUPER+N)
 
 - Abre pelo botão  da barra, por **SUPER+N** (`binds.lua`) ou `quickshell ipc call controlcenter toggle`.
