@@ -32,7 +32,7 @@ Scope {
   IpcHandler {
     target: "bar"
     function toggle(): void { root.barVisible = !root.barVisible; }
-    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram|gpu|notifications|media)
+    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram|gpu|notifications|media|pomodoro)
     function popup(name: string): void { root.popupRequested(name); }
   }
 
@@ -679,6 +679,25 @@ Scope {
                 }
               }
 
+              // Pomodoro (left: start/pause, right: popup, middle: reset)
+              QuickButton {
+                id: pomoBtn
+                theme: root.theme
+                icon: Pomodoro.running ? "󱎫" : "󰔛"
+                label: Pomodoro.mode === "idle" ? "" : Pomodoro.timeString
+                iconColor: Pomodoro.mode === "focus" ? root.theme.accentOrange
+                         : (Pomodoro.mode === "short" || Pomodoro.mode === "long") ? root.theme.accentGreen
+                         : root.theme.textSecondary
+                active: barWin.openPopup === "pomodoro"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Pomodoro: " + Pomodoro.modeLabel + " " + Pomodoro.timeString
+                onClicked: (mouse) => {
+                  if (mouse.button === Qt.RightButton) barWin.togglePopup("pomodoro");
+                  else if (mouse.button === Qt.MiddleButton) Pomodoro.reset();
+                  else Pomodoro.toggle();
+                }
+              }
+
               // @QUICK_ITEMS@
 
               // Notifications (left: history, right: Não perturbe)
@@ -780,7 +799,7 @@ Scope {
       PanelWindow {
         id: popupLayer
         screen: barWin.modelData
-        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible || mediaPopup.visible
+        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible || mediaPopup.visible || pomoPopup.visible
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -2500,6 +2519,105 @@ Scope {
                   onClicked: root.manualPlayer = modelData
                 }
               }
+            }
+          }
+
+          // ---- Pomodoro ----
+          BarPopup {
+            id: pomoPopup
+            theme: root.theme
+            anchorItem: pomoBtn
+            barWindow: barWin
+            popupWidth: 260
+            open: barWin.openPopup === "pomodoro"
+            onCloseRequested: barWin.openPopup = ""
+            readonly property color modeColor: Pomodoro.mode === "focus" ? root.theme.accentOrange
+              : (Pomodoro.mode === "short" || Pomodoro.mode === "long") ? root.theme.accentGreen : root.theme.accentPrimary
+
+            Text {
+              width: parent.width
+              text: "󰔛  Pomodoro"
+              color: root.theme.accentPrimary
+              font.pixelSize: 12
+              font.family: root.font
+              font.bold: true
+            }
+            Text {
+              width: parent.width
+              horizontalAlignment: Text.AlignHCenter
+              text: Pomodoro.timeString
+              color: root.theme.textPrimary
+              font.pixelSize: 34
+              font.bold: true
+              font.family: root.font
+            }
+            Text {
+              width: parent.width
+              horizontalAlignment: Text.AlignHCenter
+              text: Pomodoro.modeLabel + (Pomodoro.running ? "" : (Pomodoro.mode === "idle" ? "" : " · pausado"))
+              color: pomoPopup.modeColor
+              font.pixelSize: 11
+              font.family: root.font
+              topPadding: -6
+            }
+            Rectangle {
+              width: parent.width
+              height: 6
+              radius: 3
+              color: root.theme.bgSurface
+              Rectangle {
+                width: parent.width * Pomodoro.progress
+                height: parent.height
+                radius: 3
+                color: pomoPopup.modeColor
+                Behavior on width { NumberAnimation { duration: 900 } }
+              }
+            }
+            // cycle dots (4 focus sessions until the long break)
+            Row {
+              anchors.horizontalCenter: parent.horizontalCenter
+              spacing: 6
+              Repeater {
+                model: Pomodoro.longEvery
+                Rectangle {
+                  required property int index
+                  width: 10; height: 10; radius: 5
+                  color: index < Pomodoro.cycle ? root.theme.accentOrange : "transparent"
+                  border.width: 1
+                  border.color: index < Pomodoro.cycle ? root.theme.accentOrange : root.theme.textMuted
+                }
+              }
+            }
+            Row {
+              anchors.horizontalCenter: parent.horizontalCenter
+              spacing: 6
+              BarButton {
+                theme: root.theme
+                highlighted: true
+                text: Pomodoro.running ? "󰏤 Pausar" : "󰐊 " + (Pomodoro.mode === "idle" ? "Iniciar" : "Continuar")
+                onClicked: Pomodoro.toggle()
+              }
+              BarButton {
+                theme: root.theme
+                text: "󰒭 Pular"
+                visible: Pomodoro.mode !== "idle"
+                onClicked: Pomodoro.skip()
+              }
+              BarButton {
+                theme: root.theme
+                text: "󰑐 Zerar"
+                onClicked: Pomodoro.reset()
+              }
+            }
+            Rectangle { width: parent.width; height: 1; color: root.theme.bgBorder }
+            InfoRow { theme: root.theme; label: "Sessões de foco hoje"; value: Pomodoro.todayCount + " (" + Math.round(Pomodoro.todayCount * Pomodoro.focusMin / 6) / 10 + " h)" }
+            Text {
+              width: parent.width
+              wrapMode: Text.WordWrap
+              text: Pomodoro.focusMin + " min de foco, " + Pomodoro.shortMin + " de pausa, " + Pomodoro.longMin + " de pausa longa a cada " + Pomodoro.longEvery + ". Na barra: clique inicia/pausa, botão do meio zera."
+              color: root.theme.textMuted
+              font.pixelSize: 9
+              font.family: root.font
             }
           }
 
