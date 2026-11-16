@@ -1,4 +1,7 @@
 pragma Singleton
+
+// [cabeçalho] MonitorUtils.qml — Funções auxiliares (tamanho lógico com escala/rotação etc.).
+// Usado em: monitor-manager/*.
 import Quickshell
 
 Singleton {

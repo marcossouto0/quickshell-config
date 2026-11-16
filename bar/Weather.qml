@@ -1,5 +1,8 @@
 pragma Singleton
 
+// [cabeçalho] Weather.qml — Clima via Open-Meteo (sem chave) + local via wttr.in/geocoding; cache em ~/.local/state/quickshell/weather.json.
+// Intervalos em Config.qml. Usado em: Bar.qml (pílula) e WeatherPanel.qml (popup).
+
 import Quickshell
 import Quickshell.Io
 import QtQuick

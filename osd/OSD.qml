@@ -1,3 +1,6 @@
+// [cabeçalho] OSD.qml — OSD de volume e brilho (pílulas verticais à direita, somem sozinhas).
+// Usado em: shell.qml.
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

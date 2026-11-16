@@ -1,3 +1,6 @@
+// [cabeçalho] WeatherPanel.qml — Conteúdo do popup de clima (agora, detalhes, próximas horas, próximos dias).
+// Usado em: Bar.qml (weatherPopup).
+
 import QtQuick
 
 // Content of the weather popup (Open-Meteo data from the Weather singleton).

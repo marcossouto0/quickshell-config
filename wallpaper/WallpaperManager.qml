@@ -1,3 +1,6 @@
+// [cabeçalho] WallpaperManager.qml — Seletor de papel de parede em grade (hyprpaper/swww).
+// IPC: `quickshell ipc call wallpaper toggle`. Usado em: shell.qml.
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

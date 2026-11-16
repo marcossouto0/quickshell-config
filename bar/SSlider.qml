@@ -1,3 +1,6 @@
+// [cabeçalho] SSlider.qml — Slider com rótulo do menu de personalização (arrastar, clicar ou rolar).
+// Usado em: SettingsPanel.qml.
+
 import QtQuick
 
 // Labeled slider: drag, click or mouse wheel. Emits moved(value) (snapped to step).

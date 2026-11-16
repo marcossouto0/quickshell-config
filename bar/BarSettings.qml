@@ -1,5 +1,9 @@
 pragma Singleton
 
+// [cabeçalho] BarSettings.qml — Preferências da barra editadas pelo menu ⚙ (salvas em ~/.local/state/quickshell/bar-settings.json).
+// Para adicionar uma opção: crie a `property` no JsonAdapter, um `property alias` e o valor em `defaults`.
+// Usado em: quase todos os arquivos de bar/, osd/LayoutOSD.qml e overview/.
+
 import Quickshell
 import Quickshell.Io
 import QtQuick

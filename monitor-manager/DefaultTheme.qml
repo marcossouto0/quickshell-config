@@ -1,3 +1,6 @@
+// [cabeçalho] DefaultTheme.qml — Cores padrão (fallback) do módulo.
+// Usado em: MonitorManager.qml.
+
 import QtQuick
 
 QtObject {

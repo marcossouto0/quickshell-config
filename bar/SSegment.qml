@@ -1,3 +1,6 @@
+// [cabeçalho] SSegment.qml — Escolha segmentada (abas/opções) do menu de personalização.
+// Usado em: SettingsPanel.qml.
+
 import QtQuick
 
 // Segmented choice: options = [{ value, label }], emits picked(value).

@@ -1,3 +1,6 @@
+// [cabeçalho] DefaultTheme.qml — Cores padrão (fallback) do módulo.
+// Usado em: Overview.qml.
+
 import QtQuick
 
 QtObject {

@@ -1,3 +1,6 @@
+// [cabeçalho] QuickButton.qml — Botão de ícone compacto do grupo rápido (mic, Pomodoro, modo jogo, notificações, layout, ⚙).
+// Usado em: Bar.qml.
+
 import QtQuick
 
 // Compact icon button used inside the "quick" pill group

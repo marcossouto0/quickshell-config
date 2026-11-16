@@ -1,3 +1,6 @@
+// [cabeçalho] ThemeSwitcher.qml — Painel de escolha de tema (206 temas, busca, modo papel de parede).
+// IPC: `quickshell ipc call theme toggle | wallpaper <imagem>`. Usado em: shell.qml.
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

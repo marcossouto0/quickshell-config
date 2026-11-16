@@ -1,3 +1,6 @@
+// [cabeçalho] InfoRow.qml — Linha "rótulo ....... valor" dos popups.
+// Usado em: Bar.qml.
+
 import QtQuick
 
 // "label ............ value" row used in popups.

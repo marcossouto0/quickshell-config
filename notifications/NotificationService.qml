@@ -1,5 +1,8 @@
 pragma Singleton
 
+// [cabeçalho] NotificationService.qml — Servidor de notificações: lista ativa, histórico (máx. 50, perdido ao recarregar), Não perturbe.
+// Usado em: NotificationPopup.qml e Bar.qml (sininho/histórico).
+
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications

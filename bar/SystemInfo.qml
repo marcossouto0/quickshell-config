@@ -1,5 +1,10 @@
 pragma Singleton
 
+// [cabeçalho] SystemInfo.qml — Dados do sistema pra barra: CPU, RAM, temperatura, GPU, rede, disco e atualizações.
+// Lê /proc e /sys direto (sem processos a cada 2 s); rede por eventos do `nmcli monitor`.
+// Detalhes caros (top/ps, VRAM…) só rodam com o popup aberto (contadores *DetailRefs).
+// Intervalos em Config.qml. Usado em: Bar.qml.
+
 import Quickshell
 import Quickshell.Io
 import QtQuick

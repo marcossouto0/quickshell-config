@@ -1,5 +1,9 @@
 pragma Singleton
 
+// [cabeçalho] Pomodoro.qml — Timer Pomodoro (durações em BarSettings: menu ⚙ → Pomodoro).
+// Estado do dia em ~/.local/state/quickshell/pomodoro.json. Avisa com notify-send + som (canberra-gtk-play, se houver).
+// IPC: `quickshell ipc call pomodoro toggle | reset | skip`. Usado em: Bar.qml.
+
 import Quickshell
 import Quickshell.Io
 import QtQuick

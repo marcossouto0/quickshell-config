@@ -1,5 +1,8 @@
 pragma Singleton
 
+// [cabeçalho] WallpaperService.qml — Lê/salva o papel de parede atual (wallpaper.conf) e aplica.
+// Usado em: WallpaperManager.qml.
+
 import QtQuick
 import Quickshell
 import Quickshell.Io

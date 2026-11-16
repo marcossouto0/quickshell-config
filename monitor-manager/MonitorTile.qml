@@ -1,3 +1,6 @@
+// [cabeçalho] MonitorTile.qml — Retângulo de um monitor dentro do MonitorCanvas.
+// Usado em: MonitorCanvas.qml.
+
 import QtQuick
 
 Item {

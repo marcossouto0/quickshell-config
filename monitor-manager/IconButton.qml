@@ -1,3 +1,6 @@
+// [cabeçalho] IconButton.qml — Botão genérico (ícone e/ou texto) do gerenciador de monitores.
+// Usado em: MonitorPanel.qml.
+
 import QtQuick
 
 // Generic clickable button (icon glyph, text label, or both) with hover highlight.

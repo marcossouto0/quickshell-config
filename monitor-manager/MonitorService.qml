@@ -1,5 +1,8 @@
 pragma Singleton
 
+// [cabeçalho] MonitorService.qml — Lê e aplica a configuração dos monitores via hyprctl.
+// Usado em: MonitorManager.qml e componentes.
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland

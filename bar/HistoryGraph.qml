@@ -1,3 +1,6 @@
+// [cabeçalho] HistoryGraph.qml — Mini gráfico de área (últimas N amostras de 0 a 100).
+// Usado em: popups de CPU, RAM e GPU (Bar.qml).
+
 import QtQuick
 
 // Small area chart of the last N samples (0-100).

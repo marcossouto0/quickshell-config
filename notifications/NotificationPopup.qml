@@ -1,3 +1,6 @@
+// [cabeçalho] NotificationPopup.qml — Popups de notificação na tela (servidor de notificações próprio).
+// IPC: `quickshell ipc call notifications dismiss_all | dnd_toggle`. Usado em: shell.qml.
+
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets

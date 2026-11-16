@@ -1,3 +1,6 @@
+// [cabeçalho] MonitorCanvas.qml — Área onde os monitores são desenhados e arrastados pra arrumar a posição.
+// Usado em: MonitorManager.qml.
+
 import QtQuick
 
 Item {

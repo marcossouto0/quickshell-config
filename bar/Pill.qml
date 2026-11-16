@@ -1,3 +1,6 @@
+// [cabeçalho] Pill.qml — Pílula arredondada usada por todos os módulos da barra (borda, hover, animação).
+// Altura vem de BarSettings.pillHeight. Usado em: Bar.qml.
+
 import QtQuick
 
 // Rounded "pill" used by every bar module: 1px border, hover highlight,

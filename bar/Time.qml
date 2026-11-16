@@ -1,5 +1,8 @@
 pragma Singleton
 
+// [cabeçalho] Time.qml — Hora e data em português pra barra. Formatos definidos em BarSettings (menu ⚙ → Relógio).
+// Usado em: Bar.qml, SettingsPanel.qml, WeatherPanel.qml.
+
 import Quickshell
 import QtQuick
 

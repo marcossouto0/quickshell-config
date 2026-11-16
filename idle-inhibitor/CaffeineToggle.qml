@@ -1,3 +1,6 @@
+// [cabeçalho] CaffeineToggle.qml — Modo cafeína: impede bloqueio/descanso de tela enquanto ligado.
+// IPC: `quickshell ipc call idle toggle | enable | disable`. Usado em: shell.qml.
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

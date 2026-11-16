@@ -1,3 +1,7 @@
+// [cabeçalho] DefaultTheme.qml — Cores padrão usadas só se o módulo for carregado sem tema (fallback).
+// O tema real vem de theme-switcher/Theme.qml.
+// Usado em: AppLauncher.qml.
+
 import QtQuick
 
 QtObject {

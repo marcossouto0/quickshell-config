@@ -1,3 +1,6 @@
+// [cabeçalho] NotificationData.qml — Modelo de uma notificação (texto, ícone, ações, tempo pra sumir).
+// Usado em: NotificationService.qml.
+
 import QtQuick
 import Quickshell.Services.Notifications
 

@@ -1,3 +1,6 @@
+// [cabeçalho] MonitorPanel.qml — Painel lateral com as opções do monitor selecionado (resolução, escala, rotação…).
+// Usado em: MonitorManager.qml.
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts

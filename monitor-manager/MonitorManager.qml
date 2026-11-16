@@ -1,3 +1,6 @@
+// [cabeçalho] MonitorManager.qml — Janela do gerenciador de monitores (frontend visual do hyprctl).
+// IPC: `quickshell ipc call monitors toggle | refresh`. Usado em: shell.qml.
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

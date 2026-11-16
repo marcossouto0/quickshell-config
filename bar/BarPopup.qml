@@ -1,3 +1,6 @@
+// [cabeçalho] BarPopup.qml — Cartão de popup posicionado embaixo (ou em cima, se a barra estiver na base) da pílula `anchorItem`.
+// Não pega foco de teclado. Depende de: BarSettings. Usado em: Bar.qml.
+
 import QtQuick
 
 // Popup card shown inside the bar's overlay window, positioned under its

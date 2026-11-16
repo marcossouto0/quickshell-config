@@ -1,5 +1,9 @@
 pragma Singleton
 
+// [cabeçalho] Theme.qml — Singleton do tema atual: carrega themes.json, aplica cores no Hyprland/kitty/GTK e salva a escolha em theme.conf.
+// Todas as cores dos outros módulos vêm daqui (bgBase, textPrimary, accentPrimary…).
+// Usado em: ThemeSwitcher.qml (e, via `theme`, em todos os módulos).
+
 import Quickshell
 import Quickshell.Io
 import QtQuick

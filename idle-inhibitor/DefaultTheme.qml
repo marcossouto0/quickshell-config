@@ -1,3 +1,6 @@
+// [cabeçalho] DefaultTheme.qml — Cores padrão (fallback) do módulo.
+// Usado em: CaffeineToggle.qml.
+
 import QtQuick
 
 QtObject {

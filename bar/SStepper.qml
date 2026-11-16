@@ -1,3 +1,6 @@
+// [cabeçalho] SStepper.qml — Campo numérico com botões − / + (e rolagem) do menu de personalização.
+// Usado em: SettingsPanel.qml.
+
 import QtQuick
 
 // label ........ [-] value [+]   (wheel also changes the value)

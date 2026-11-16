@@ -1,3 +1,6 @@
+// [cabeçalho] DefaultTheme.qml — Cores padrão (fallback) caso a barra seja carregada sem tema.
+// Usado em: Bar.qml.
+
 import QtQuick
 
 QtObject {

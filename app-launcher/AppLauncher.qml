@@ -1,3 +1,7 @@
+// [cabeçalho] AppLauncher.qml — Lançador de aplicativos (estilo rofi drun).
+// IPC: `quickshell ipc call launcher toggle`.
+// Usado em: shell.qml.
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

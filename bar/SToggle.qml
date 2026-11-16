@@ -1,3 +1,6 @@
+// [cabeçalho] SToggle.qml — Linha com interruptor (liga/desliga) do menu de personalização.
+// Usado em: SettingsPanel.qml.
+
 import QtQuick
 
 // Settings row: [icon] label ........ (switch). Whole row is clickable.

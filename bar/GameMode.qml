@@ -1,5 +1,9 @@
 pragma Singleton
 
+// [cabeçalho] GameMode.qml — Modo jogo: desliga animações/blur/sombras do Hyprland (`hyprctl eval`) e liga o Não perturbe.
+// Estado em ~/.local/state/quickshell/gamemode.json. IPC: `quickshell ipc call gamemode toggle | on | off`.
+// Usado em: Bar.qml (botão do controle).
+
 import Quickshell
 import Quickshell.Io
 import QtQuick

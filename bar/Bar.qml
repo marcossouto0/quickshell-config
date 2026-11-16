@@ -1,3 +1,11 @@
+// [cabeçalho] Bar.qml — Barra superior (uma por monitor) + todos os popups dela.
+// Estrutura: Variants → PanelWindow `barWin` (a barra) → seções esquerda/centro/direita;
+// `popupLayer` = camada overlay em tela cheia onde os BarPopup aparecem (clique fora fecha).
+// Novo popup: crie um BarPopup dentro de `popupRoot` e adicione `<id>.visible` no `visible` do popupLayer.
+// IPC: `quickshell ipc call bar toggle | popup <nome> | settings`.
+// Depende de: SystemInfo, Weather, Time, Pomodoro, GameMode, KeyboardLayout, BarSettings, Config,
+// NotificationService (../notifications). Usado em: shell.qml.
+
 import Quickshell
 import QtQuick
 import QtQuick.Layouts

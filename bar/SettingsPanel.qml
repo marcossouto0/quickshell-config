@@ -1,3 +1,6 @@
+// [cabeçalho] SettingsPanel.qml — Conteúdo do menu ⚙ “Personalizar barra” (abas Módulos/Aparência/Relógio/Pomodoro/Tema).
+// Cada controle grava direto em BarSettings. Usado em: Bar.qml (settingsPopup).
+
 import Quickshell
 import QtQuick
 

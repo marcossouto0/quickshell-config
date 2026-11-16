@@ -1,3 +1,6 @@
+// [cabeçalho] BarButton.qml — Botão de texto pequeno usado dentro dos popups.
+// Usado em: Bar.qml, SettingsPanel.qml.
+
 import QtQuick
 
 // Small text button for popups.

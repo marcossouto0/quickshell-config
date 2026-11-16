@@ -4,6 +4,10 @@
 //@ pragma Env QSG_RENDER_LOOP=threaded
 //@ pragma Env QT_QUICK_FLICKABLE_WHEEL_DECELERATION=10000
 
+// [cabeçalho] shell.qml — Ponto de entrada do Quickshell: instancia todos os módulos e passa o tema atual (ts.theme) pra cada um.
+// Depende de: todas as pastas de módulo.
+// Para desligar um módulo inteiro, comente a linha dele aqui.
+
 import Quickshell
 import Quickshell.Io
 import QtQuick

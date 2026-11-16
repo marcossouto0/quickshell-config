@@ -1,3 +1,6 @@
+// [cabeçalho] DefaultTheme.qml — Cores padrão (fallback).
+// Usado em: ThemeSwitcher.qml.
+
 import QtQuick
 
 QtObject {
