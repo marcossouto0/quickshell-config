@@ -19,9 +19,9 @@ Rectangle {
   readonly property color _accent: theme.accentPrimary
   readonly property bool _lit: active || (interactive && hovered)
 
-  height: 24
+  height: BarSettings.pillHeight
   width: row.implicitWidth + hPadding * 2
-  radius: 12
+  radius: height / 2
   color: active ? Qt.tint(theme.bgSurface, Qt.rgba(_accent.r, _accent.g, _accent.b, 0.22))
        : _lit ? Qt.tint(theme.bgSurface, Qt.rgba(_accent.r, _accent.g, _accent.b, 0.10))
        : theme.bgSurface

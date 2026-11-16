@@ -16,9 +16,9 @@ Rectangle {
   signal wheeled(var wheel)
 
   readonly property color _accent: theme.accentPrimary
-  height: 20
+  height: BarSettings.pillHeight - 4
   width: row.implicitWidth + 10
-  radius: 10
+  radius: height / 2
   color: active ? Qt.rgba(_accent.r, _accent.g, _accent.b, 0.25)
        : hovered ? Qt.rgba(_accent.r, _accent.g, _accent.b, 0.12)
        : "transparent"
@@ -33,7 +33,7 @@ Rectangle {
       anchors.verticalCenter: parent.verticalCenter
       text: btn.icon
       color: btn.iconColor
-      font.pixelSize: 14
+      font.pixelSize: BarSettings.px(14)
       font.family: "JetBrainsMono Nerd Font Propo"
       Behavior on color { ColorAnimation { duration: 140 } }
     }
@@ -42,7 +42,7 @@ Rectangle {
       visible: btn.label !== ""
       text: btn.label
       color: btn.theme.textPrimary
-      font.pixelSize: 11
+      font.pixelSize: BarSettings.px(11)
       font.family: btn.font
     }
   }
@@ -63,7 +63,7 @@ Rectangle {
       anchors.centerIn: parent
       text: btn.badge > 99 ? "99+" : btn.badge
       color: btn.theme.bgBase
-      font.pixelSize: 8
+      font.pixelSize: BarSettings.px(8)
       font.bold: true
       font.family: btn.font
     }

@@ -1,0 +1,152 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Io
+import QtQuick
+
+// Bar preferences, edited from the settings popup (gear button, right-click on
+// an empty bar area, or `quickshell ipc call bar settings`). Persisted as JSON in
+// ~/.local/state/quickshell/bar-settings.json and applied live.
+Singleton {
+  id: root
+
+  property alias showWorkspaces: adapter.showWorkspaces
+  property alias showClock: adapter.showClock
+  property alias showMedia: adapter.showMedia
+  property alias showTitle: adapter.showTitle
+  property alias showWeather: adapter.showWeather
+  property alias showUpdates: adapter.showUpdates
+  property alias showVolume: adapter.showVolume
+  property alias showCpu: adapter.showCpu
+  property alias showRam: adapter.showRam
+  property alias showGpu: adapter.showGpu
+  property alias showDisk: adapter.showDisk
+  property alias showNetwork: adapter.showNetwork
+  property alias showTemp: adapter.showTemp
+  property alias showMic: adapter.showMic
+  property alias showPomodoro: adapter.showPomodoro
+  property alias showGameMode: adapter.showGameMode
+  property alias showNotifications: adapter.showNotifications
+  property alias showTray: adapter.showTray
+  property alias showLayout: adapter.showLayout
+  property alias layoutOsd: adapter.layoutOsd
+  property alias position: adapter.position
+  property alias floating: adapter.floating
+  property alias opacity: adapter.opacity
+  property alias barHeight: adapter.barHeight
+  property alias rounding: adapter.rounding
+  property alias fontScale: adapter.fontScale
+  property alias clock24h: adapter.clock24h
+  property alias clockSeconds: adapter.clockSeconds
+  property alias dateFormat: adapter.dateFormat
+  property alias pomoFocus: adapter.pomoFocus
+  property alias pomoShort: adapter.pomoShort
+  property alias pomoLong: adapter.pomoLong
+  property alias pomoLongEvery: adapter.pomoLongEvery
+
+  // derived sizes
+  readonly property int pillHeight: Math.round(24 * fontScale)
+  readonly property int innerHeight: Math.max(barHeight, pillHeight + 6)
+  readonly property int edgeGap: floating ? 6 : 0
+  readonly property int sideGap: floating ? 8 : 0
+  readonly property int windowHeight: innerHeight + edgeGap
+  readonly property int radius: floating ? rounding : 0
+  readonly property bool atBottom: position === "bottom"
+  function px(n) { return Math.round(n * fontScale); }
+
+  readonly property var defaults: ({
+    showWorkspaces: true,
+    showClock: true,
+    showMedia: true,
+    showTitle: true,
+    showWeather: true,
+    showUpdates: true,
+    showVolume: true,
+    showCpu: true,
+    showRam: true,
+    showGpu: true,
+    showDisk: true,
+    showNetwork: true,
+    showTemp: true,
+    showMic: true,
+    showPomodoro: true,
+    showGameMode: true,
+    showNotifications: true,
+    showTray: true,
+    showLayout: true,
+    layoutOsd: true,
+    position: "top",
+    floating: true,
+    opacity: 0.85,
+    barHeight: 34,
+    rounding: 14,
+    fontScale: 1.0,
+    clock24h: true,
+    clockSeconds: false,
+    dateFormat: "short",
+    pomoFocus: 25,
+    pomoShort: 5,
+    pomoLong: 15,
+    pomoLongEvery: 4
+  })
+
+  function reset() {
+    for (const k in defaults) adapter[k] = defaults[k];
+  }
+
+  // coalesce bursts of changes (sliders, reset) into one write
+  Timer {
+    id: saveTimer
+    interval: 400
+    onTriggered: file.writeAdapter()
+  }
+
+  FileView {
+    id: file
+    path: Quickshell.env("HOME") + "/.local/state/quickshell/bar-settings.json"
+    blockLoading: true
+    printErrors: false
+    // editing the JSON by hand also applies live
+    watchChanges: true
+    onFileChanged: reload()
+    onAdapterUpdated: saveTimer.restart()
+    onLoadFailed: (err) => { if (err === FileViewError.FileNotFound) saveTimer.restart(); }
+
+    JsonAdapter {
+      id: adapter
+      property bool showWorkspaces: true
+      property bool showClock: true
+      property bool showMedia: true
+      property bool showTitle: true
+      property bool showWeather: true
+      property bool showUpdates: true
+      property bool showVolume: true
+      property bool showCpu: true
+      property bool showRam: true
+      property bool showGpu: true
+      property bool showDisk: true
+      property bool showNetwork: true
+      property bool showTemp: true
+      property bool showMic: true
+      property bool showPomodoro: true
+      property bool showGameMode: true
+      property bool showNotifications: true
+      property bool showTray: true
+      property bool showLayout: true
+      property bool layoutOsd: true
+      property string position: "top"
+      property bool floating: true
+      property real opacity: 0.85
+      property int barHeight: 34
+      property int rounding: 14
+      property real fontScale: 1.0
+      property bool clock24h: true
+      property bool clockSeconds: false
+      property string dateFormat: "short"
+      property int pomoFocus: 25
+      property int pomoShort: 5
+      property int pomoLong: 15
+      property int pomoLongEvery: 4
+    }
+  }
+}

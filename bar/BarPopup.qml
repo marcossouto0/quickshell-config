@@ -12,7 +12,8 @@ Item {
   property bool open: false
   property int popupWidth: 280
   property int padding: 14
-  property int topOffset: 44
+  // distance from the screen edge the bar sits on (top or bottom)
+  property int topOffset: (barWindow ? barWindow.implicitHeight : 40) + 4
   default property alias content: inner.data
 
   signal closeRequested()
@@ -33,7 +34,8 @@ Item {
   width: popupWidth
   height: box.height
   x: Math.max(8, Math.min((parent ? parent.width : 1920) - width - 8, anchorX - width / 2))
-  y: topOffset - 10 * (1 - shown)
+  y: BarSettings.atBottom ? (parent ? parent.height : 1080) - topOffset - height + 10 * (1 - shown)
+                          : topOffset - 10 * (1 - shown)
   opacity: shown
 
   Rectangle {

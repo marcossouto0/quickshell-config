@@ -34,6 +34,8 @@ Scope {
     function toggle(): void { root.barVisible = !root.barVisible; }
     // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram|gpu|notifications|media|pomodoro)
     function popup(name: string): void { root.popupRequested(name); }
+    // `quickshell ipc call bar settings` opens the customization menu
+    function settings(): void { root.popupRequested("settings"); }
   }
 
   PwObjectTracker {
@@ -125,12 +127,13 @@ Scope {
       }
 
       anchors {
-        top: true
+        top: !BarSettings.atBottom
+        bottom: BarSettings.atBottom
         left: true
         right: true
       }
 
-      implicitHeight: 40
+      implicitHeight: BarSettings.windowHeight
       color: "transparent"
       WlrLayershell.namespace: "quickshell-bar"
       // clicks in the transparent gap around the floating bar go to the windows below
@@ -139,14 +142,22 @@ Scope {
       Rectangle {
         id: barBg
         anchors.fill: parent
-        anchors.topMargin: 6
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
-        radius: 14
-        color: Qt.rgba(root.theme.bgBase.r, root.theme.bgBase.g, root.theme.bgBase.b, 0.85)
+        anchors.topMargin: BarSettings.atBottom ? 0 : BarSettings.edgeGap
+        anchors.bottomMargin: BarSettings.atBottom ? BarSettings.edgeGap : 0
+        anchors.leftMargin: BarSettings.sideGap
+        anchors.rightMargin: BarSettings.sideGap
+        radius: BarSettings.radius
+        color: Qt.rgba(root.theme.bgBase.r, root.theme.bgBase.g, root.theme.bgBase.b, BarSettings.opacity)
         border.width: 1
         border.color: Qt.rgba(root.theme.bgBorder.r, root.theme.bgBorder.g, root.theme.bgBorder.b, 0.9)
         Behavior on color { ColorAnimation { duration: 200 } }
+
+      // right-click on an empty part of the bar: customization menu
+      MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: barWin.togglePopup("settings")
+      }
 
       Item {
         anchors.fill: parent
@@ -164,6 +175,7 @@ Scope {
           Pill {
             id: clockPill
             theme: root.theme
+            visible: BarSettings.showClock
             hPadding: 8
             spacing: 8
             active: barWin.openPopup === "calendar"
@@ -173,28 +185,30 @@ Scope {
               anchors.verticalCenter: parent.verticalCenter
               text: ""
               color: root.theme.accentPrimary
-              font.pixelSize: 14
+              font.pixelSize: BarSettings.px(14)
               font.family: root.font
             }
             Text {
               anchors.verticalCenter: parent.verticalCenter
               text: Time.timeString
               color: root.theme.textPrimary
-              font.pixelSize: 12
+              font.pixelSize: BarSettings.px(12)
               font.family: root.font
               font.bold: true
             }
             Text {
               anchors.verticalCenter: parent.verticalCenter
+              visible: text !== ""
               text: Time.dateString
               color: root.theme.textSecondary
-              font.pixelSize: 12
+              font.pixelSize: BarSettings.px(12)
               font.family: root.font
             }
           }
 
           // Workspaces (split-monitor-workspaces: 5 per monitor, numbered 1-5 locally)
           Row {
+            visible: BarSettings.showWorkspaces
             spacing: 4
 
             Repeater {
@@ -216,9 +230,9 @@ Scope {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Workspace " + (index + 1) + (isActive ? ", active" : "") + (occupied ? ", occupied" : ", empty") + (urgent ? ", urgent" : "")
 
-                width: isActive ? 32 : 24
-                height: 24
-                radius: 12
+                width: isActive ? BarSettings.px(32) : BarSettings.pillHeight
+                height: BarSettings.pillHeight
+                radius: height / 2
                 color: isActive ? (monitorFocused ? _accent : Qt.tint(root.theme.bgSurface, Qt.rgba(_accent.r, _accent.g, _accent.b, 0.55))) :
                        urgent && urgentBlink ? root.theme.accentRed :
                        wsMouse.containsMouse ? Qt.tint(root.theme.bgSurface, Qt.rgba(_accent.r, _accent.g, _accent.b, 0.15)) :
@@ -249,7 +263,7 @@ Scope {
                   text: wsPill.index + 1
                   color: wsPill.isActive ? (wsPill.monitorFocused ? root.theme.bgBase : root.theme.textPrimary)
                        : wsPill.occupied ? root.theme.textPrimary : root.theme.textMuted
-                  font.pixelSize: 11
+                  font.pixelSize: BarSettings.px(11)
                   font.family: root.font
                   font.bold: wsPill.isActive || wsPill.occupied
                 }
@@ -282,7 +296,7 @@ Scope {
             id: mediaPill
             theme: root.theme
             hPadding: 8
-            visible: root.activePlayer !== null
+            visible: BarSettings.showMedia && root.activePlayer !== null
             active: barWin.openPopup === "media"
             onWheeled: (wheel) => {
               const p = root.activePlayer;
@@ -310,7 +324,7 @@ Scope {
               anchors.verticalCenter: parent.verticalCenter
               text: root.activePlayer && root.activePlayer.isPlaying ? "󰏤" : "󰐊"
               color: root.theme.accentPrimary
-              font.pixelSize: 14
+              font.pixelSize: BarSettings.px(14)
               font.family: root.font
             }
 
@@ -323,7 +337,7 @@ Scope {
                 return artist ? artist + " - " + title : title;
               }
               color: root.theme.textPrimary
-              font.pixelSize: 11
+              font.pixelSize: BarSettings.px(11)
               font.family: root.font
               elide: Text.ElideRight
               width: Math.min(implicitWidth, barWin.width < 1800 ? 150 : 200)
@@ -334,6 +348,7 @@ Scope {
         // Center section: Window Title (truly centered in bar)
         Item {
           anchors.centerIn: parent
+          visible: BarSettings.showTitle
           height: parent.height
           width: Math.max(0, parent.width - 2 * Math.max(leftSection.width, rightSection.width) - 32)
 
@@ -342,7 +357,7 @@ Scope {
             Accessible.name: "Active window: " + text
             text: Hyprland.activeToplevel ? Hyprland.activeToplevel.title : ""
             color: root.theme.textPrimary
-            font.pixelSize: 13
+            font.pixelSize: BarSettings.px(13)
             font.family: root.font
             elide: Text.ElideRight
             width: Math.min(implicitWidth, parent.width)
@@ -361,7 +376,7 @@ Scope {
           Pill {
             id: weatherPill
             theme: root.theme
-            visible: Weather.available
+            visible: BarSettings.showWeather && Weather.available
             active: barWin.openPopup === "weather"
             onClicked: barWin.togglePopup("weather")
             Accessible.role: Accessible.Button
@@ -375,14 +390,14 @@ Scope {
                 return k === "sun" ? (Weather.current.isDay ? root.theme.accentOrange : root.theme.textPrimary)
                      : k === "rain" ? root.theme.accentCyan : k === "storm" ? root.theme.accentPrimary : root.theme.textSecondary;
               }
-              font.pixelSize: 14
+              font.pixelSize: BarSettings.px(14)
               font.family: "JetBrainsMono Nerd Font Propo"
             }
             Text {
               anchors.verticalCenter: parent.verticalCenter
               text: Weather.current.temp + "°"
               color: root.theme.textPrimary
-              font.pixelSize: 11
+              font.pixelSize: BarSettings.px(11)
               font.family: root.font
             }
           }
@@ -391,7 +406,7 @@ Scope {
           Pill {
             id: updatesPill
             theme: root.theme
-            visible: SystemInfo.updatesChecked && (SystemInfo.totalUpdates > 0 || SystemInfo.updatesToolMissing)
+            visible: BarSettings.showUpdates && SystemInfo.updatesChecked && (SystemInfo.totalUpdates > 0 || SystemInfo.updatesToolMissing)
             active: barWin.openPopup === "updates"
             onClicked: (mouse) => {
               if (mouse.button === Qt.RightButton) SystemInfo.refreshUpdates();
@@ -404,14 +419,14 @@ Scope {
               anchors.verticalCenter: parent.verticalCenter
               text: SystemInfo.updatesRunning ? "󰑓" : "󰏔"
               color: SystemInfo.totalUpdates > 50 ? root.theme.accentOrange : root.theme.accentCyan
-              font.pixelSize: 14
+              font.pixelSize: BarSettings.px(14)
               font.family: root.font
             }
             Text {
               anchors.verticalCenter: parent.verticalCenter
               text: SystemInfo.updatesToolMissing && SystemInfo.totalUpdates === 0 ? "?" : SystemInfo.totalUpdates
               color: root.theme.textPrimary
-              font.pixelSize: 11
+              font.pixelSize: BarSettings.px(11)
               font.family: root.font
             }
           }
@@ -420,6 +435,7 @@ Scope {
           Pill {
             id: volPill
             theme: root.theme
+            visible: BarSettings.showVolume
             hPadding: 6
             active: barWin.openPopup === "volume"
 
@@ -457,7 +473,7 @@ Scope {
                 if (!sink || !sink.audio || sink.audio.muted) return root.theme.textMuted;
                 return root.theme.accentPrimary;
               }
-              font.pixelSize: 14
+              font.pixelSize: BarSettings.px(14)
               font.family: root.font
             }
 
@@ -470,7 +486,7 @@ Scope {
                 return Math.round(sink.audio.volume * 100) + "%";
               }
               color: root.theme.textPrimary
-              font.pixelSize: 11
+              font.pixelSize: BarSettings.px(11)
               font.family: root.font
             }
           }
@@ -484,6 +500,7 @@ Scope {
             Pill {
               id: cpuPill
               theme: root.theme
+              visible: BarSettings.showCpu
               hPadding: 6
               active: barWin.openPopup === "cpu"
               onClicked: barWin.togglePopup("cpu")
@@ -494,14 +511,14 @@ Scope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: ""  // nf-oct-cpu
                 color: root.theme.accentCyan
-                font.pixelSize: 14
+                font.pixelSize: BarSettings.px(14)
                 font.family: "JetBrainsMono Nerd Font Propo"
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: SystemInfo.cpuUsage
                 color: root.theme.textPrimary
-                font.pixelSize: 11
+                font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
             }
@@ -510,6 +527,7 @@ Scope {
             Pill {
               id: ramPill
               theme: root.theme
+              visible: BarSettings.showRam
               hPadding: 6
               active: barWin.openPopup === "ram"
               onClicked: barWin.togglePopup("ram")
@@ -520,14 +538,14 @@ Scope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: ""  // nf-fa-memory (RAM stick)
                 color: root.theme.accentGreen
-                font.pixelSize: 14
+                font.pixelSize: BarSettings.px(14)
                 font.family: "JetBrainsMono Nerd Font Propo"
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: SystemInfo.memoryUsage
                 color: root.theme.textPrimary
-                font.pixelSize: 11
+                font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
             }
@@ -537,7 +555,7 @@ Scope {
               id: gpuPill
               theme: root.theme
               hPadding: 6
-              visible: SystemInfo.gpuAvailable
+              visible: BarSettings.showGpu && SystemInfo.gpuAvailable
               active: barWin.openPopup === "gpu"
               onClicked: barWin.togglePopup("gpu")
               Accessible.role: Accessible.Button
@@ -547,14 +565,14 @@ Scope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰢮"
                 color: root.theme.accentPrimary
-                font.pixelSize: 14
+                font.pixelSize: BarSettings.px(14)
                 font.family: "JetBrainsMono Nerd Font Propo"
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: SystemInfo.gpuBusy + "%"
                 color: root.theme.textPrimary
-                font.pixelSize: 11
+                font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
             }
@@ -564,7 +582,7 @@ Scope {
               theme: root.theme
               hPadding: 6
               interactive: false
-              visible: SystemInfo.diskUsage !== ""
+              visible: BarSettings.showDisk && SystemInfo.diskUsage !== ""
               Accessible.role: Accessible.StaticText
               Accessible.name: "Disco: " + SystemInfo.diskDetail
 
@@ -572,14 +590,14 @@ Scope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰋊"
                 color: parseInt(SystemInfo.diskUsage) >= 90 ? root.theme.accentRed : root.theme.accentOrange
-                font.pixelSize: 14
+                font.pixelSize: BarSettings.px(14)
                 font.family: root.font
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: SystemInfo.diskUsage
                 color: root.theme.textPrimary
-                font.pixelSize: 11
+                font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
             }
@@ -588,6 +606,7 @@ Scope {
             Pill {
               id: netPill
               theme: root.theme
+              visible: BarSettings.showNetwork
               hPadding: 6
               active: barWin.openPopup === "network"
               onClicked: barWin.togglePopup("network")
@@ -606,7 +625,7 @@ Scope {
                   return "󰖪"
                 }
                 color: SystemInfo.networkType === "disconnected" ? root.theme.textMuted : root.theme.accentGreen
-                font.pixelSize: 14
+                font.pixelSize: BarSettings.px(14)
                 font.family: root.font
               }
               Text {
@@ -615,7 +634,7 @@ Scope {
                 visible: SystemInfo.networkType === "wifi"
                 text: SystemInfo.networkInfo
                 color: root.theme.textPrimary
-                font.pixelSize: 11
+                font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
             }
@@ -625,6 +644,7 @@ Scope {
               theme: root.theme
               hPadding: 6
               interactive: false
+              visible: BarSettings.showTemp
               Accessible.role: Accessible.StaticText
               Accessible.name: "Temperature: " + SystemInfo.temperature
 
@@ -632,14 +652,14 @@ Scope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰔏"
                 color: root.theme.accentRed
-                font.pixelSize: 14
+                font.pixelSize: BarSettings.px(14)
                 font.family: root.font
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: SystemInfo.temperature
                 color: root.theme.textPrimary
-                font.pixelSize: 11
+                font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
             }
@@ -648,9 +668,9 @@ Scope {
           // Quick toggles group (compact icons)
           Rectangle {
             id: quickGroup
-            height: 24
+            height: BarSettings.pillHeight
             width: quickRow.implicitWidth + 6
-            radius: 12
+            radius: height / 2
             color: root.theme.bgSurface
             border.width: 1
             border.color: root.theme.bgBorder
@@ -668,7 +688,7 @@ Scope {
                 readonly property var src: Pipewire.defaultAudioSource
                 readonly property bool ok: src !== null && src.audio !== null
                 readonly property bool muted: !ok || src.audio.muted
-                visible: src !== null
+                visible: BarSettings.showMic && src !== null
                 icon: muted ? "󰍭" : "󰍬"
                 iconColor: muted ? root.theme.accentRed : root.theme.accentGreen
                 active: muted && ok
@@ -689,6 +709,7 @@ Scope {
               QuickButton {
                 id: pomoBtn
                 theme: root.theme
+                visible: BarSettings.showPomodoro
                 icon: Pomodoro.running ? "󱎫" : "󰔛"
                 label: Pomodoro.mode === "idle" ? "" : Pomodoro.timeString
                 iconColor: Pomodoro.mode === "focus" ? root.theme.accentOrange
@@ -708,6 +729,7 @@ Scope {
               QuickButton {
                 id: gameBtn
                 theme: root.theme
+                visible: BarSettings.showGameMode
                 icon: "󰊗"
                 iconColor: GameMode.enabled ? root.theme.accentGreen : root.theme.textSecondary
                 active: GameMode.enabled
@@ -722,6 +744,7 @@ Scope {
               QuickButton {
                 id: notifBtn
                 theme: root.theme
+                visible: BarSettings.showNotifications
                 icon: NotificationService.doNotDisturb ? "󰂛" : "󰂚"
                 iconColor: NotificationService.doNotDisturb ? root.theme.accentRed : root.theme.textPrimary
                 badge: NotificationService.doNotDisturb ? 0 : NotificationService.unread
@@ -733,6 +756,18 @@ Scope {
                   else barWin.togglePopup("notifications");
                 }
               }
+
+              // Bar settings (always visible so the menu can't be lost)
+              QuickButton {
+                id: settingsBtn
+                theme: root.theme
+                icon: "󰒓"
+                iconColor: root.theme.textSecondary
+                active: barWin.openPopup === "settings"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Personalizar barra"
+                onClicked: barWin.togglePopup("settings")
+              }
             }
           }
 
@@ -741,13 +776,13 @@ Scope {
           // https://github.com/quickshell-mirror/quickshell/issues/26
           // https://github.com/quickshell-mirror/quickshell/pull/777
           Rectangle {
-            implicitHeight: 24
+            implicitHeight: BarSettings.pillHeight
             implicitWidth: trayIcons.implicitWidth + 6
-            radius: 12
+            radius: height / 2
             color: root.theme.bgSurface
             border.width: 1
             border.color: root.theme.bgBorder
-            visible: SystemTray.items.values.length > 0
+            visible: BarSettings.showTray && SystemTray.items.values.length > 0
 
             RowLayout {
               id: trayIcons
@@ -764,8 +799,8 @@ Scope {
                   Accessible.role: Accessible.Button
                   Accessible.name: modelData.tooltipTitle || modelData.title || "System tray item"
 
-                  Layout.preferredWidth: 24
-                  Layout.preferredHeight: 24
+                  Layout.preferredWidth: BarSettings.pillHeight
+                  Layout.preferredHeight: BarSettings.pillHeight
 
                   acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
@@ -784,7 +819,7 @@ Scope {
                   IconImage {
                     anchors.centerIn: parent
                     source: trayDelegate.modelData.icon
-                    implicitSize: 16
+                    implicitSize: BarSettings.px(16)
                   }
 
                   QsMenuAnchor {
@@ -817,7 +852,7 @@ Scope {
       PanelWindow {
         id: popupLayer
         screen: barWin.modelData
-        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible || mediaPopup.visible || pomoPopup.visible
+        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible || mediaPopup.visible || pomoPopup.visible || settingsPopup.visible
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -834,7 +869,8 @@ Scope {
 
         Item {
           id: barHole
-          x: 0; y: 0
+          x: 0
+          y: BarSettings.atBottom ? parent.height - height : 0
           width: parent.width
           height: barWin.implicitHeight
         }
@@ -2650,6 +2686,23 @@ Scope {
             onCloseRequested: barWin.openPopup = ""
 
             WeatherPanel {
+              width: parent.width
+              theme: root.theme
+              font: root.font
+            }
+          }
+
+          // ---- Bar settings ----
+          BarPopup {
+            id: settingsPopup
+            theme: root.theme
+            anchorItem: settingsBtn
+            barWindow: barWin
+            popupWidth: 400
+            open: barWin.openPopup === "settings"
+            onCloseRequested: barWin.openPopup = ""
+
+            SettingsPanel {
               width: parent.width
               theme: root.theme
               font: root.font

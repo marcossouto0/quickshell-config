@@ -13,12 +13,28 @@ Singleton {
 
   readonly property var now: clock.date
 
-  // 24h, e.g. "14:05"
-  readonly property string timeString: Qt.formatDateTime(clock.date, "HH:mm")
+  // formats picked in the bar settings (BarSettings.clock24h / clockSeconds / dateFormat)
+  readonly property var dateFormats: [
+    { value: "short", label: "seg 16 nov" },
+    { value: "numeric", label: "16/11" },
+    { value: "full", label: "16/11/2026" },
+    { value: "long", label: "segunda, 16 de nov" },
+    { value: "weekday", label: "segunda-feira" },
+    { value: "none", label: "Sem data" }
+  ]
 
-  // e.g. "seg 16 nov"
+  // e.g. "14:05", "14:05:09", "2:05 PM"
+  readonly property string timeString: Qt.formatDateTime(clock.date,
+    (BarSettings.clock24h ? "HH:mm" : "h:mm") + (BarSettings.clockSeconds ? ":ss" : "") + (BarSettings.clock24h ? "" : " AP"))
+
   readonly property string dateString: {
-    const d = clock.date;
+    const d = clock.date, f = BarSettings.dateFormat;
+    const dd = String(d.getDate()).padStart(2, "0"), mm = String(d.getMonth() + 1).padStart(2, "0");
+    if (f === "none") return "";
+    if (f === "numeric") return dd + "/" + mm;
+    if (f === "full") return dd + "/" + mm + "/" + d.getFullYear();
+    if (f === "long") return weekdaysLong[d.getDay()].replace("-feira", "") + ", " + d.getDate() + " de " + monthsShort[d.getMonth()];
+    if (f === "weekday") return weekdaysLong[d.getDay()];
     return weekdaysShort[d.getDay()] + " " + d.getDate() + " " + monthsShort[d.getMonth()];
   }
 
@@ -30,6 +46,6 @@ Singleton {
 
   SystemClock {
     id: clock
-    precision: SystemClock.Minutes
+    precision: BarSettings.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
   }
 }

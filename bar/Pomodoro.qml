@@ -9,10 +9,11 @@ import QtQuick
 Singleton {
   id: root
 
-  property int focusMin: 25
-  property int shortMin: 5
-  property int longMin: 15
-  property int longEvery: 4
+  property int focusMin: BarSettings.pomoFocus
+  property int shortMin: BarSettings.pomoShort
+  property int longMin: BarSettings.pomoLong
+  property int longEvery: BarSettings.pomoLongEvery
+  onFocusMinChanged: if (mode === "idle") remaining = focusMin * 60
 
   // "idle" | "focus" | "short" | "long"
   property string mode: "idle"
