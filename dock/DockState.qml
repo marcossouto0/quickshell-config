@@ -14,8 +14,13 @@ import "../bar"
 Singleton {
   id: root
 
-  // monitor "principal" (quando a dock não está nos dois): o LG
-  readonly property string primaryMonitor: "HDMI-A-1"
+  // monitor "principal" (quando a dock não está nos dois): Config.dockMonitor ou, se vazio,
+  // o mais à esquerda (menor x, depois menor y). Sem nome fixo → funciona em qualquer máquina.
+  readonly property string primaryMonitor: {
+    if (Config.dockMonitor !== "" && Quickshell.screens.some(s => s.name === Config.dockMonitor)) return Config.dockMonitor;
+    const sc = Quickshell.screens.slice().sort((a, b) => (a.x - b.x) || (a.y - b.y));
+    return sc.length ? sc[0].name : "";
+  }
   // fixados na primeira vez (só os que existirem instalados)
   readonly property var defaultPins: ["zen", "kitty", "org.kde.dolphin", "spotify-launcher", "obsidian"]
 

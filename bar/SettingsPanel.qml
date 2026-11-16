@@ -149,7 +149,7 @@ Column {
       ]},
       { title: "Dock", items: [
         { key: "dockEnabled", label: "Dock", desc: "Barra de apps embaixo da tela (modo e tamanho em Aparência)", ic: "󰍜", col: "accentPrimary" },
-        { key: "dockBothMonitors", label: "Dock nos dois monitores", desc: "Desligado: só no LG", ic: "󰍺", col: "textSecondary" }
+        { key: "dockBothMonitors", label: "Dock nos dois monitores", desc: "Desligado: só no monitor principal (o da esquerda)", ic: "󰍺", col: "textSecondary" }
       ]},
       { title: "Central de controle", items: [
         { key: "controlCenter", label: "Ícone da central na barra", desc: "Só tira o botão \uf1de da barra; SUPER+N sempre abre a central", ic: "\uf1de", col: "accentPrimary" },

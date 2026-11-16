@@ -1,7 +1,7 @@
 // [cabeçalho] WallPicker.qml — Seletor de papel de parede (pasta wallpicker/ inteira é só dele).
 // Abre com SUPER+SHIFT+P ou `quickshell ipc call wallpicker toggle`. Grade de miniaturas da pasta
 // (⚙ → Módulos → Papel de parede; a pasta dá pra trocar no campo do topo), digite pra buscar,
-// setas + Enter ou clique aplicam, Esc fecha. Monitor: LG / TRO / Ambos. "Tema segue o papel de
+// setas + Enter ou clique aplicam, Esc fecha. Monitor: um botão por tela (nomes lidos do Hyprland) + Ambos; com uma tela só, some. "Tema segue o papel de
 // parede" gera as cores da barra pela imagem (theme-switcher/wallpaper-theme). Remover: README.
 
 import Quickshell
@@ -89,8 +89,15 @@ Scope {
             width: 230
             anchors.verticalCenter: parent.verticalCenter
             theme: root.theme; font: root.font
-            options: [{ value: "HDMI-A-1", label: "LG" }, { value: "HDMI-A-2", label: "TRO" }, { value: "both", label: "Ambos" }]
-            current: BarSettings.wallpaperTarget
+            visible: Quickshell.screens.length > 1
+            // um botão por monitor: rótulo curto = fabricante (se curto, ex. "TRO") ou 1ª palavra do modelo
+            options: Quickshell.screens.map(s => {
+                       const m = Hyprland.monitors.values.find(x => x.name === s.name);
+                       const o = m ? (m.lastIpcObject || {}) : {};
+                       const lbl = o.make && o.make.length <= 4 ? o.make : ((o.model || s.model || s.name).split(" ")[0]);
+                       return { value: s.name, label: lbl.substring(0, 8) };
+                     }).concat([{ value: "both", label: "Ambos" }])
+            current: WallState.target
             onPicked: (v) => BarSettings.wallpaperTarget = v
           }
           SToggle {

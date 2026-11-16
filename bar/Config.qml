@@ -56,6 +56,12 @@ Singleton {
   readonly property string notifSoundCritical: "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga"
   readonly property int wifiInterval: 10000        // releitura das redes Wi-Fi (só com a central aberta)
 
+  // ---------- monitores ----------
+  // monitor da dock quando "Dock nos dois monitores" está desligado. Vazio = automático
+  // (o monitor mais à esquerda; num notebook sem monitor externo, a própria tela).
+  // Ex.: "HDMI-A-1". Veja os nomes com `hyprctl monitors`.
+  readonly property string dockMonitor: ""
+
   // ---------- arquivos de estado ----------
   readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/quickshell"
 }

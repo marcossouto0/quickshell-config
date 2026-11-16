@@ -17,9 +17,13 @@ Singleton {
   readonly property string script: Quickshell.shellDir + "/wallpicker/apply.sh"
 
   function rescan() { scan.running = true; activeProc.running = true; }
+  // monitor escolhido no seletor; se ele não existir nesta máquina (ou só há uma tela) → "both"
+  readonly property string target: Quickshell.screens.length > 1
+                                   && Quickshell.screens.some(s => s.name === BarSettings.wallpaperTarget)
+                                   ? BarSettings.wallpaperTarget : "both"
   function apply(path) {
     const mons = Quickshell.screens.map(s => s.name).join(",");
-    Quickshell.execDetached(["sh", "-c", '"$0" "$1" "$2" "$3"', script, path, BarSettings.wallpaperTarget, mons]);
+    Quickshell.execDetached(["sh", "-c", '"$0" "$1" "$2" "$3"', script, path, root.target, mons]);
     if (BarSettings.wallpaperFollowTheme)
       Quickshell.execDetached(["quickshell", "ipc", "call", "theme", "wallpaper", path]);
     refreshActive.restart();

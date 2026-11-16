@@ -132,7 +132,7 @@ Barra de apps embaixo da tela, toda na pasta `dock/` (`Dock.qml` = janela/visual
   Depois do separador aparecem os apps abertos que não estão fixados.
 - Esquerdo: abre / foca / alterna entre as janelas do app. Meio: nova janela. Direito: menu (fixar/soltar,
   nova janela, fechar janelas). Pontinhos = nº de janelas (até 3); destaque = app focado.
-- ⚙ → Módulos → Dock: liga/desliga e "nos dois monitores" (desligado = só no LG, `primaryMonitor` em `DockState.qml`).
+- ⚙ → Módulos → Dock: liga/desliga e "nos dois monitores" (desligado = só no monitor principal: o mais à esquerda, ou o que estiver em `dockMonitor` no `bar/Config.qml`).
   ⚙ → Aparência → Dock: modo de ocultar e tamanho dos ícones.
   - **Sempre visível:** reserva espaço embaixo (as janelas não ficam por cima).
   - **Janela encosta:** some quando uma janela do workspace atual encosta nela.
@@ -162,11 +162,12 @@ Tudo na pasta `wallpicker/` (`WallPicker.qml` = janela, `WallState.qml` = lista/
 - Abre com **SUPER+SHIFT+P** ou `quickshell ipc call wallpicker toggle | open | close`.
 - Miniaturas da pasta `~/Imagens/Wallpapers` (troque no campo do topo e aperte Enter; lê até 1 subpasta).
 - Digite pra buscar pelo nome; setas + Enter ou clique aplicam; Esc ou clique fora fecham.
-- Monitor: **LG** (HDMI-A-1), **TRO** (HDMI-A-2) ou **Ambos**. O ● verde marca o que está em uso.
+- Monitor: um botão por tela, com o nome lido do Hyprland (aqui **LG** e **TRO**), ou **Ambos**. Com uma tela só, a escolha some. O ● verde marca o que está em uso.
 - "Tema segue o papel de parede" (no seletor ou ⚙ → Módulos) chama `quickshell ipc call theme wallpaper <img>` (matugen).
 - Troca pelo **hyprpaper** (sem animação). Se `awww` ou `swww` estiver instalado e rodando, usa ele com transição suave.
-- Salva em `~/.config/hypr/hyprpaper.conf` (um bloco por monitor), então volta igual depois de reiniciar.
-  O original ficou em `hyprpaper.conf.bak-wallpicker`.
+- Salva em `~/.config/hypr/hyprpaper.local.conf` (um bloco por monitor, arquivo local fora do git),
+  então volta igual depois de reiniciar. O `hyprpaper.conf` versionado nos dotfiles é o padrão genérico
+  (todos os monitores) e não é tocado; o `startup.lua` usa o `.local.conf` se ele existir.
 - Desligar: ⚙ → Módulos → Papel de parede. **Remover:** `git revert <hash>` (ou apague `wallpicker/` e as 2 linhas
   marcadas no `shell.qml`) e tire o bind SUPER+SHIFT+P do `binds.lua`.
 

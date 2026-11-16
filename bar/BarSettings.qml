@@ -22,7 +22,7 @@ Singleton {
   // Seletor de papel de parede (pasta wallpicker/)
   property alias wallpickerEnabled: adapter.wallpickerEnabled
   property alias wallpaperDir: adapter.wallpaperDir
-  property alias wallpaperTarget: adapter.wallpaperTarget     // "HDMI-A-1" | "HDMI-A-2" | "both"
+  property alias wallpaperTarget: adapter.wallpaperTarget     // nome do monitor (ex. "HDMI-A-1") | "both"
   property alias wallpaperFollowTheme: adapter.wallpaperFollowTheme
   property alias showUpdates: adapter.showUpdates
   property alias showVolume: adapter.showVolume
