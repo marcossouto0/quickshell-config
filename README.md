@@ -122,6 +122,11 @@ Chame com `quickshell ipc call meumodulo fazAlgo`. Pra usar num atalho, em `~/.c
 `Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "3" })'])`.
 O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tempo real: `hyprctl eval 'hl.config({...})'`.
 
+## Pílula de música (barra)
+- Clique esquerdo = play/pause; botão direito = abre o mini player; meio = próxima faixa; roda = volume do player.
+- Código: `mediaPill` em `bar/Bar.qml` (`onClicked`). O botão direito na pílula não abre as configurações,
+  só o botão direito num espaço vazio da barra faz isso.
+
 ## Visão geral (Alt+Tab)
 
 - `overview/Overview.qml` guarda o estado (aberta, seleção, arraste) e faz as chamadas ao Hyprland;

@@ -298,8 +298,10 @@ Scope {
             }
           }
 
-          // Now Playing (click icon: play/pause, click text: mini-player,
-          // middle: play/pause, right: next, wheel: player volume)
+          // Música tocando: clique esquerdo = play/pause, direito = abre o mini player,
+          // meio = próxima faixa, roda = volume do player.
+          // (O MouseArea da Pill aceita o botão direito, então o clique direito aqui
+          //  NÃO chega no "botão direito na barra vazia" que abre as configurações.)
           Pill {
             id: mediaPill
             theme: root.theme
@@ -322,10 +324,9 @@ Scope {
 
             onClicked: (mouse) => {
               if (!root.activePlayer) return;
-              if (mouse.button === Qt.RightButton) { if (root.activePlayer.canGoNext) root.activePlayer.next(); }
-              else if (mouse.button === Qt.MiddleButton) root.activePlayer.togglePlaying();
-              else if (mouse.x < 26) root.activePlayer.togglePlaying();
-              else barWin.togglePopup("media");
+              if (mouse.button === Qt.RightButton) barWin.togglePopup("media");
+              else if (mouse.button === Qt.MiddleButton) { if (root.activePlayer.canGoNext) root.activePlayer.next(); }
+              else root.activePlayer.togglePlaying();
             }
 
             Text {

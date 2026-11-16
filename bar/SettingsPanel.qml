@@ -91,7 +91,7 @@ Column {
       { title: "Barra", items: [
         { key: "showClock", label: "Relógio", desc: "Hora e data; clique abre o calendário", ic: "\uf017", col: "accentPrimary" },
         { key: "showWorkspaces", label: "Workspaces", desc: "Os 5 workspaces deste monitor", ic: "\uf009", col: "accentPrimary" },
-        { key: "showMedia", label: "Música", desc: "Faixa tocando; clique abre o mini player", ic: "\uf001", col: "accentGreen" },
+        { key: "showMedia", label: "Música", desc: "Faixa tocando; clique pausa, botão direito abre o mini player", ic: "\uf001", col: "accentGreen" },
         { key: "showTitle", label: "Título da janela", desc: "Nome da janela em foco, no centro", ic: "\uf2d0", col: "textSecondary" },
         { key: "showWeather", label: "Clima", desc: "Temperatura; clique abre a previsão", ic: "\ue302", col: "accentOrange" },
         { key: "showUpdates", label: "Atualizações", desc: "Pacotes do pacman e do AUR pra atualizar", ic: "󰏔", col: "accentOrange" },
