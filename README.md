@@ -15,6 +15,7 @@ shell.qml                 ponto de entrada: cria cada módulo e passa o tema (ts
 ├── osd/                  OSD de volume/brilho e OSD de layout de teclado
 ├── overview/             visão geral dos workspaces (Alt+Tab)
 ├── controlcenter/        central de controle (painel da direita, SUPER+N)
+├── dock/                 dock de apps embaixo da tela (fácil de remover, ver "Dock")
 ├── notifications/        servidor de notificações, popups e histórico
 ├── app-launcher/         lançador de apps
 ├── wallpaper/            seletor de papel de parede
@@ -47,6 +48,7 @@ Onde ficam as coisas que você costuma querer mudar:
 | `bar/BarSettings.qml` | Preferências do menu ⚙ (salvas em JSON, aplicadas ao vivo) |
 | `bar/Config.qml` | Fontes, intervalos, comandos e pasta de estado |
 | `bar/SystemInfo.qml` | CPU, RAM, temperatura, GPU, rede, disco, atualizações |
+| `dock/Dock.qml`, `dock/DockState.qml` | Dock de apps (fixados em `dock.json`, auto-ocultar) |
 | `bar/NetSpeed.qml` | Velocidade da rede (↓/↑), gráfico de 60 s e totais (`/proc/net/dev`) |
 | `bar/Weather.qml`, `WeatherPanel.qml` | Clima (Open-Meteo) e o popup dele |
 | `bar/Time.qml` | Hora/data em português |
@@ -122,6 +124,24 @@ Chame com `quickshell ipc call meumodulo fazAlgo`. Pra usar num atalho, em `~/.c
 **Rodar um comando do Hyprland.** O Hyprland usa config em Lua, então o `hyprctl dispatch` espera Lua:
 `Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "3" })'])`.
 O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tempo real: `hyprctl eval 'hl.config({...})'`.
+
+## Dock
+Barra de apps embaixo da tela, toda na pasta `dock/` (`Dock.qml` = janela/visual, `DockState.qml` = dados e ações).
+- Fixados ficam em `~/.local/state/quickshell/dock.json` (lista `pins` com ids de `.desktop`, ex.: `org.kde.dolphin`).
+  Na primeira vez fixa Zen, kitty, Dolphin, Spotify e Obsidian (os que estiverem instalados).
+  Depois do separador aparecem os apps abertos que não estão fixados.
+- Esquerdo: abre / foca / alterna entre as janelas do app. Meio: nova janela. Direito: menu (fixar/soltar,
+  nova janela, fechar janelas). Pontinhos = nº de janelas (até 3); destaque = app focado.
+- ⚙ → Módulos → Dock: liga/desliga e "nos dois monitores" (desligado = só no LG, `primaryMonitor` em `DockState.qml`).
+  ⚙ → Aparência → Dock: modo de ocultar e tamanho dos ícones.
+  - **Sempre visível:** reserva espaço embaixo (as janelas não ficam por cima).
+  - **Janela encosta:** some quando uma janela do workspace atual encosta nela.
+  - **Sempre escondida:** só aparece com o mouse na borda de baixo ou pelo IPC.
+- IPC: `quickshell ipc call dock toggle | open | close` (mostra/esconde na hora).
+- **Desligar:** ⚙ → Módulos → Dock.
+- **Remover de vez:** `git revert <hash do commit da dock>` (ou apague a pasta `dock/` e as duas linhas marcadas
+  "Dock" no `shell.qml`; as opções `dock*` em `bar/BarSettings.qml`/`SettingsPanel.qml` podem ficar).
+  O arquivo `~/.local/state/quickshell/dock.json` pode ser apagado depois.
 
 ## Pílula de rede
 - O que a pílula mostra é configurável em ⚙ → Módulos → "Pílula de rede" (`BarSettings.netShow*`):

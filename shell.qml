@@ -21,6 +21,7 @@ import "monitor-manager"
 import "idle-inhibitor"
 import "overview"
 import "controlcenter"
+import "dock"            // Dock — pra remover: apague esta linha, a linha "Dock {" abaixo e a pasta dock/
 
 Scope {
   ThemeSwitcher { id: ts }
@@ -32,6 +33,7 @@ Scope {
   LayoutOSD { theme: ts.theme }
   Overview { theme: ts.theme }
   ControlCenter { theme: ts.theme }
+  Dock { theme: ts.theme }   // Dock (dock/) — ver README "Dock"
   MonitorManager { theme: ts.theme }
   CaffeineToggle { theme: ts.theme }
 }

@@ -51,6 +51,11 @@ Singleton {
   property alias notifSound: adapter.notifSound
   property alias controlCenter: adapter.controlCenter     // só o ícone da central na barra (SUPER+N/IPC sempre abrem)
   property alias ccHideCovered: adapter.ccHideCovered     // esconder da barra o que já está na central
+  // Dock (pasta dock/): liga/desliga, nos dois monitores, modo de ocultar e tamanho dos ícones
+  property alias dockEnabled: adapter.dockEnabled
+  property alias dockBothMonitors: adapter.dockBothMonitors
+  property alias dockMode: adapter.dockMode               // "always" | "auto" | "hidden"
+  property alias dockIconSize: adapter.dockIconSize
   property alias position: adapter.position
   property alias floating: adapter.floating
   property alias opacity: adapter.opacity
@@ -116,6 +121,10 @@ Singleton {
     notifAllMonitors: true,
     notifSound: false,
     ccHideCovered: false,
+    dockEnabled: true,
+    dockBothMonitors: false,
+    dockMode: "auto",
+    dockIconSize: 36,
     position: "top",
     floating: true,
     opacity: 0.85,
@@ -191,6 +200,10 @@ Singleton {
       property bool notifAllMonitors: true
       property bool notifSound: false
       property bool ccHideCovered: false
+      property bool dockEnabled: true
+      property bool dockBothMonitors: false
+      property string dockMode: "auto"
+      property int dockIconSize: 36
       property string position: "top"
       property bool floating: true
       property real opacity: 0.85

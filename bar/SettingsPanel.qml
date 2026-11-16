@@ -127,6 +127,10 @@ Column {
       { title: "Visão geral (Alt+Tab)", items: [
         { key: "overviewLive", label: "Miniaturas ao vivo", desc: "Mostra o conteúdo das janelas; desligado = só ícone e título", ic: "󰕰", col: "accentPrimary" }
       ]},
+      { title: "Dock", items: [
+        { key: "dockEnabled", label: "Dock", desc: "Barra de apps embaixo da tela (modo e tamanho em Aparência)", ic: "󰍜", col: "accentPrimary" },
+        { key: "dockBothMonitors", label: "Dock nos dois monitores", desc: "Desligado: só no LG", ic: "󰍺", col: "textSecondary" }
+      ]},
       { title: "Central de controle", items: [
         { key: "controlCenter", label: "Ícone da central na barra", desc: "Só tira o botão \uf1de da barra; SUPER+N sempre abre a central", ic: "\uf1de", col: "accentPrimary" },
         { key: "ccHideCovered", label: "Ocultar o que está na central", desc: "Tira da barra volume, rede, microfone e modo jogo", ic: "󰘓", col: "textSecondary" }
@@ -292,6 +296,35 @@ Column {
         value: BarSettings.floatSideGap
         valueText: BarSettings.floatSideGap + " px"
         onMoved: (v) => BarSettings.floatSideGap = v
+      }
+    }
+
+    // ---------- Dock (só aparece com a dock ligada) ----------
+    Column {
+      visible: BarSettings.dockEnabled
+      width: parent.width
+      spacing: 8
+      topPadding: 4
+      Rectangle { width: parent.width; height: 1; color: sp.theme.bgBorder }
+      Text { text: "󰍜  Dock"; color: sp.theme.textPrimary; font.pixelSize: 12; font.bold: true; font.family: sp.font }
+      Text { text: "Ocultar"; color: sp.theme.textSecondary; font.pixelSize: 11; font.family: sp.font }
+      SSegment {
+        width: parent.width
+        theme: sp.theme
+        font: sp.font
+        options: [{ value: "always", label: "Sempre visível" }, { value: "auto", label: "Janela encosta" }, { value: "hidden", label: "Sempre escondida" }]
+        current: BarSettings.dockMode
+        onPicked: (v) => BarSettings.dockMode = v
+      }
+      SSlider {
+        width: parent.width
+        theme: sp.theme
+        font: sp.font
+        label: "Tamanho dos ícones"
+        from: 24; to: 64; step: 2
+        value: BarSettings.dockIconSize
+        valueText: BarSettings.dockIconSize + " px"
+        onMoved: (v) => BarSettings.dockIconSize = v
       }
     }
   }
