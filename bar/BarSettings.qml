@@ -26,7 +26,14 @@ Singleton {
   property alias showGpu: adapter.showGpu
   property alias showDisk: adapter.showDisk
   property alias showNetwork: adapter.showNetwork
-  property alias showNetSpeed: adapter.showNetSpeed
+  // o que a pílula de rede mostra (só o ícone => ele vai pro grupo de botões rápidos)
+  property alias netShowIcon: adapter.netShowIcon
+  property alias netShowName: adapter.netShowName
+  property alias netShowIp: adapter.netShowIp
+  property alias netShowDown: adapter.netShowDown
+  property alias netShowUp: adapter.netShowUp
+  property alias netUnitFull: adapter.netUnitFull
+  readonly property bool netIconOnly: !netShowName && !netShowIp && !netShowDown && !netShowUp
   property alias showTemp: adapter.showTemp
   property alias showMic: adapter.showMic
   property alias showPomodoro: adapter.showPomodoro
@@ -87,7 +94,12 @@ Singleton {
     showGpu: true,
     showDisk: true,
     showNetwork: true,
-    showNetSpeed: true,
+    netShowIcon: true,
+    netShowName: false,
+    netShowIp: false,
+    netShowDown: true,
+    netShowUp: true,
+    netUnitFull: true,
     showTemp: true,
     showMic: true,
     showPomodoro: true,
@@ -157,7 +169,12 @@ Singleton {
       property bool showGpu: true
       property bool showDisk: true
       property bool showNetwork: true
-      property bool showNetSpeed: true      // ↓/↑ na pílula de rede
+      property bool netShowIcon: true       // pílula de rede: ícone
+      property bool netShowName: false      // nome da rede (SSID) ou da interface
+      property bool netShowIp: false        // IPv4
+      property bool netShowDown: true       // ↓ download
+      property bool netShowUp: true         // ↑ upload
+      property bool netUnitFull: true       // "1.2 MB/s" (true) ou "1.2M" (false)
       property bool showTemp: true
       property bool showMic: true
       property bool showPomodoro: true

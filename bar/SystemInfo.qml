@@ -19,6 +19,18 @@ Singleton {
   property string memoryDetail: ""
   property string networkInfo: "Disconnected"
   property string networkType: "disconnected"
+  property int wifiSignal: -1          // 0-100 com Wi-Fi conectado; -1 = sem Wi-Fi
+  property string networkIp: ""        // IPv4 de saída (ip route get)
+  // ícone conforme o estado: sem rede / Wi-Fi (4 níveis de sinal) / cabo. Usado na barra e na central.
+  readonly property string networkIcon: {
+    if (networkType === "ethernet") return "󰈀";
+    if (networkType === "wifi") {
+      const s = wifiSignal;
+      if (s < 0) return "󰖩";
+      return s >= 75 ? "󰤨" : s >= 50 ? "󰤥" : s >= 25 ? "󰤢" : "󰤟";
+    }
+    return "󰖪";
+  }
   property string temperature: "N/A"
 
   // Disk (/)
@@ -193,15 +205,27 @@ Singleton {
   // ---------- Network (event-driven + 30s fallback) ----------
   Process {
     id: netProc
-    command: ["sh", "-c", "eth=$(nmcli -t -f type,state dev 2>/dev/null | grep '^ethernet:connected'); if [ -n \"$eth\" ]; then echo 'ethernet:Ethernet'; else wifi=$(nmcli -t -f active,ssid dev wifi list --rescan no 2>/dev/null | grep '^yes' | cut -d: -f2-); if [ -n \"$wifi\" ]; then echo \"wifi:$wifi\"; else echo 'disconnected:'; fi; fi"]
+    // 1ª linha: "ethernet:Ethernet" | "wifi:<sinal>:<ssid>" | "disconnected:"; 2ª linha: "ip:<IPv4 de saída>"
+    command: ["sh", "-c", "eth=$(nmcli -t -f type,state dev 2>/dev/null | grep '^ethernet:connected'); if [ -n \"$eth\" ]; then echo 'ethernet:Ethernet'; else wifi=$(nmcli -t -f active,signal,ssid dev wifi list --rescan no 2>/dev/null | grep '^yes' | head -1 | cut -d: -f2-); if [ -n \"$wifi\" ]; then echo \"wifi:$wifi\"; else echo 'disconnected:'; fi; fi; echo \"ip:$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \\([0-9.]*\\).*/\\1/p')\""]
     running: true
     stdout: StdioCollector {
       onStreamFinished: {
-        const result = text.trim();
+        const lines = text.trim().split("\n");
+        const result = lines[0] || "";
         const colonIdx = result.indexOf(":");
         if (colonIdx < 0) return;
-        root.networkType = result.substring(0, colonIdx);
-        root.networkInfo = result.substring(colonIdx + 1).replace(/\\:/g, ":") || "Disconnected";
+        const type = result.substring(0, colonIdx);
+        let rest = result.substring(colonIdx + 1);
+        if (type === "wifi") {
+          const c = rest.indexOf(":");
+          root.wifiSignal = parseInt(rest.substring(0, c));
+          if (isNaN(root.wifiSignal)) root.wifiSignal = -1;
+          rest = rest.substring(c + 1);
+        } else root.wifiSignal = -1;
+        root.networkType = type;
+        root.networkInfo = rest.replace(/\\:/g, ":") || "Disconnected";
+        const ipLine = lines.find(l => l.startsWith("ip:"));
+        root.networkIp = ipLine ? ipLine.substring(3) : "";
       }
     }
   }
@@ -218,6 +242,14 @@ Singleton {
   Timer {
     id: netDebounce
     interval: Config.netDebounce
+    onTriggered: netProc.running = true
+  }
+
+  // força do sinal não gera evento no `nmcli monitor`: relê mais vezes só quando está no Wi-Fi
+  Timer {
+    interval: Config.wifiSignalInterval
+    running: root.networkType === "wifi"
+    repeat: true
     onTriggered: netProc.running = true
   }
 

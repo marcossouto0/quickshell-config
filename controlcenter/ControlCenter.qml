@@ -160,7 +160,8 @@ Scope {
 
                 CCTile {
                   width: parent.cw; theme: root.theme
-                  icon: wifi.hardware ? (wifi.enabled ? "󰖩" : "󰖪") : "󰈀"
+                  // mesmo ícone da barra (SystemInfo.networkIcon): sem rede / Wi-Fi com sinal / cabo
+                  icon: wifi.hardware && !wifi.enabled && SystemInfo.networkType !== "ethernet" ? "󰖪" : SystemInfo.networkIcon
                   label: wifi.hardware ? "Wi-Fi" : "Rede"
                   sub: wifi.hardware ? (!wifi.enabled ? "Desligado" : (wifi.networks.find(n => n.inUse) || {}).ssid || "Sem conexão")
                                      : (SystemInfo.networkType === "ethernet" ? "Cabeada · " + SystemInfo.networkInfo : "Desconectado")

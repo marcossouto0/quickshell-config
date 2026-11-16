@@ -3,7 +3,7 @@ pragma Singleton
 // [cabeçalho] NetSpeed.qml — Velocidade da rede (download/upload) da interface ativa.
 // Lê /proc/net/route (qual interface tem a rota padrão) e /proc/net/dev (bytes recebidos/enviados)
 // a cada Config.netSpeedInterval. Sem processos externos. Guarda as últimas 60 amostras pro gráfico.
-// Só roda quando a pílula mostra a velocidade (BarSettings.showNetSpeed) ou o popup de rede está aberto
+// Só roda quando a pílula mostra a velocidade (BarSettings.netShowDown/netShowUp) ou o popup de rede está aberto
 // (contador `popupRefs`). Usado em: Bar.qml (pílula e popup de rede).
 
 import Quickshell
@@ -23,7 +23,7 @@ Singleton {
   readonly property int histSize: 60
   property int popupRefs: 0           // popups de rede abertos (aumenta a precisão do gráfico só quando visível)
 
-  readonly property bool running: (BarSettings.showNetwork && BarSettings.showNetSpeed) || popupRefs > 0
+  readonly property bool running: (BarSettings.showNetwork && (BarSettings.netShowDown || BarSettings.netShowUp)) || popupRefs > 0
 
   // estado interno da última leitura
   property real _lastRx: -1
@@ -33,6 +33,13 @@ Singleton {
 
   // "1.2 MB/s", "80 KB/s", "0 KB/s"
   function fmtRate(b) { return fmtBytes(b) + "/s"; }
+  // versão curta pra barra: "1.2M", "80K", "0K"
+  function fmtShort(b) {
+    const u = ["K", "M", "G", "T"];
+    let i = 0; b /= 1024;
+    while (b >= 1000 && i < u.length - 1) { b /= 1024; i++; }
+    return (b < 1 ? "0" : b < 10 ? b.toFixed(1) : Math.round(b)) + u[i];
+  }
   function fmtBytes(b) {
     const u = ["B", "KB", "MB", "GB", "TB"];
     let i = 0;

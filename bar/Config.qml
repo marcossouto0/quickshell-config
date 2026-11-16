@@ -32,6 +32,7 @@ Singleton {
   readonly property int netDebounce: 800           // espera após evento do `nmcli monitor`
   readonly property int netFallback: 30000         // releitura da rede mesmo sem eventos
   readonly property int netSpeedInterval: 1000     // velocidade da rede (/proc/net/dev) na pílula e no popup
+  readonly property int wifiSignalInterval: 10000  // releitura do sinal do Wi-Fi (só conectado no Wi-Fi)
   readonly property int diskInterval: 300000       // df / (5 min)
   readonly property int updatesInterval: 3600000   // checkupdates + yay (1 h)
   readonly property int updatesFirstDelay: 15000   // 1ª checagem depois do login

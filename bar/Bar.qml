@@ -611,11 +611,13 @@ Scope {
               }
             }
 
-            // Network (click: details)
+            // Rede (clique: detalhes). O que aparece é configurável em ⚙ → Módulos → "Pílula de rede"
+            // (BarSettings.netShow*). Se for só o ícone, esta pílula some e o ícone vai pro grupo
+            // de botões rápidos (netBtn, mais abaixo).
             Pill {
               id: netPill
               theme: root.theme
-              visible: BarSettings.showNetwork && !BarSettings.ccHides
+              visible: BarSettings.showNetwork && !BarSettings.ccHides && !BarSettings.netIconOnly
               hPadding: 6
               active: barWin.openPopup === "network"
               onClicked: barWin.togglePopup("network")
@@ -626,39 +628,58 @@ Scope {
                 return "Network: Disconnected"
               }
 
+              readonly property bool online: SystemInfo.networkType !== "disconnected"
+
               Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: {
-                  if (SystemInfo.networkType === "ethernet") return "󰈀"
-                  if (SystemInfo.networkType === "wifi") return "󰖩"
-                  return "󰖪"
-                }
-                color: SystemInfo.networkType === "disconnected" ? root.theme.textMuted : root.theme.accentGreen
+                visible: BarSettings.netShowIcon
+                text: SystemInfo.networkIcon
+                color: netPill.online ? root.theme.accentGreen : root.theme.textMuted
                 font.pixelSize: BarSettings.px(14)
                 font.family: root.font
               }
+              // nome: SSID no Wi-Fi, interface (ex.: enp3s0) no cabo, "Sem rede" desconectado
               Text {
                 anchors.verticalCenter: parent.verticalCenter
-                // compact: only show the name for Wi-Fi (details are in the popup)
-                visible: SystemInfo.networkType === "wifi"
-                text: SystemInfo.networkInfo
-                color: root.theme.textPrimary
+                visible: BarSettings.netShowName
+                text: !netPill.online ? "Sem rede"
+                      : SystemInfo.networkType === "wifi" ? SystemInfo.networkInfo
+                      : (NetSpeed.iface || SystemInfo.networkInfo)
+                color: netPill.online ? root.theme.textPrimary : root.theme.textMuted
                 font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
-              // velocidade ao vivo (NetSpeed.qml). Largura fixa (medida com "↓ 999 KB/s")
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: BarSettings.netShowIp && netPill.online && SystemInfo.networkIp !== ""
+                text: SystemInfo.networkIp
+                color: root.theme.textSecondary
+                font.pixelSize: BarSettings.px(10)
+                font.family: root.font
+              }
+              // velocidade ao vivo (NetSpeed.qml). Largura fixa (medida com o maior texto possível)
               // pra barra não "pular" quando o número muda.
-              TextMetrics { id: netRateMetrics; text: "↓ 999 KB/s"; font.pixelSize: BarSettings.px(10); font.family: root.font }
+              TextMetrics {
+                id: netRateMetrics
+                text: BarSettings.netUnitFull ? "↓ 999 KB/s" : "↓ 999K"
+                font.pixelSize: BarSettings.px(10); font.family: root.font
+              }
               Repeater {
-                model: BarSettings.showNetSpeed && SystemInfo.networkType !== "disconnected"
-                       ? [["↓", NetSpeed.down, root.theme.accentGreen], ["↑", NetSpeed.up, root.theme.accentPrimary]] : []
+                model: {
+                  if (!netPill.online) return [];
+                  const r = [];
+                  if (BarSettings.netShowDown) r.push(["↓", "down", root.theme.accentGreen]);
+                  if (BarSettings.netShowUp) r.push(["↑", "up", root.theme.accentPrimary]);
+                  return r;
+                }
                 Text {
                   required property var modelData
+                  readonly property real rate: modelData[1] === "down" ? NetSpeed.down : NetSpeed.up
                   anchors.verticalCenter: parent.verticalCenter
                   width: netRateMetrics.width + 2
                   horizontalAlignment: Text.AlignRight
-                  text: modelData[0] + " " + NetSpeed.fmtRate(modelData[1])
-                  color: modelData[1] > 1024 ? modelData[2] : root.theme.textSecondary
+                  text: modelData[0] + " " + (BarSettings.netUnitFull ? NetSpeed.fmtRate(rate) : NetSpeed.fmtShort(rate))
+                  color: rate > 1024 ? modelData[2] : root.theme.textSecondary
                   font.pixelSize: BarSettings.px(10)
                   font.family: root.font
                 }
@@ -793,6 +814,19 @@ Scope {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Layout do teclado: " + KeyboardLayout.name
                 onClicked: KeyboardLayout.next()
+              }
+
+              // Rede só com ícone (⚙ → Módulos → Pílula de rede com só "Ícone"): mesmo clique da pílula
+              QuickButton {
+                id: netBtn
+                theme: root.theme
+                visible: BarSettings.showNetwork && !BarSettings.ccHides && BarSettings.netIconOnly && BarSettings.netShowIcon
+                icon: SystemInfo.networkIcon
+                iconColor: SystemInfo.networkType === "disconnected" ? root.theme.textMuted : root.theme.accentGreen
+                active: barWin.openPopup === "network"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Rede"
+                onClicked: barWin.togglePopup("network")
               }
 
               // Central de controle (controlcenter/ControlCenter.qml) — abre neste monitor
@@ -1374,7 +1408,7 @@ Scope {
           BarPopup {
             id: netPopup
             theme: root.theme
-            anchorItem: netPill
+            anchorItem: netPill.visible ? netPill : netBtn
             barWindow: barWin
             popupWidth: 300
             open: barWin.openPopup === "network"
@@ -1445,7 +1479,7 @@ Scope {
               spacing: 8
               Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: SystemInfo.networkType === "ethernet" ? "󰈀" : SystemInfo.networkType === "wifi" ? "󰖩" : "󰖪"
+                text: SystemInfo.networkIcon
                 color: SystemInfo.networkType === "disconnected" ? root.theme.textMuted : root.theme.accentGreen
                 font.pixelSize: 18
                 font.family: root.font

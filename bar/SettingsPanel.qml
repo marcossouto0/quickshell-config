@@ -104,10 +104,17 @@ Column {
         { key: "showDisk", label: "Disco", desc: "Espaço usado no /", ic: "󰋊", col: "accentOrange" },
         { key: "showTemp", label: "Temperatura", desc: "Temperatura do processador", ic: "󰔏", col: "accentRed" },
         { key: "showNetwork", label: "Rede", desc: "Conexão atual; clique mostra os detalhes", ic: "󰈀", col: "accentGreen" },
-        { key: "showNetSpeed", label: "Velocidade da rede", desc: "Download e upload ao vivo na pílula de rede", ic: "󰓅", col: "accentGreen" },
         { key: "showVolume", label: "Volume", desc: "Volume do som; rolar ajusta", ic: "\uf028", col: "accentPrimary" },
         { key: "showMic", label: "Microfone", desc: "Clique liga/desliga o mudo", ic: "󰍬", col: "accentGreen" }
       ]},
+      { title: "Pílula de rede", items: [
+        { key: "netShowIcon", label: "Ícone", desc: "Muda com o estado: sem rede, Wi-Fi (força do sinal) ou cabo", ic: "󰈀", col: "accentGreen" },
+        { key: "netShowName", label: "Nome da conexão", desc: "Nome do Wi-Fi ou da interface (ex.: enp3s0)", ic: "󰌘", col: "textSecondary" },
+        { key: "netShowIp", label: "Endereço IP", desc: "IPv4 deste PC na rede", ic: "󰩟", col: "textSecondary" },
+        { key: "netShowDown", label: "Download", desc: "Velocidade de recebimento ao vivo (↓)", ic: "󰇚", col: "accentGreen" },
+        { key: "netShowUp", label: "Upload", desc: "Velocidade de envio ao vivo (↑)", ic: "󰕒", col: "accentPrimary" },
+        { key: "netUnitFull", label: "Unidades completas", desc: "Ligado: “1.2 MB/s”; desligado: “1.2M” (mais curto)", ic: "󰆙", col: "textSecondary" }
+      ], note: "Só com o Ícone ligado, ele sai da pílula e vai pro grupo de botões rápidos." },
       { title: "Ferramentas", items: [
         { key: "showPomodoro", label: "Pomodoro", desc: "Timer de foco e pausas", ic: "󰔛", col: "accentOrange" },
         { key: "showGameMode", label: "Modo jogo", desc: "Botão que desliga animações e efeitos", ic: "󰊗", col: "accentGreen" },
@@ -144,6 +151,17 @@ Column {
             color: sp.theme.accentPrimary
             font.pixelSize: 11
             font.bold: true
+            font.family: sp.font
+          }
+          Text {
+            visible: !!modelData.note
+            width: modCol.width
+            leftPadding: 2
+            bottomPadding: 2
+            text: modelData.note || ""
+            wrapMode: Text.WordWrap
+            color: sp.theme.textMuted
+            font.pixelSize: 10
             font.family: sp.font
           }
           Repeater {

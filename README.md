@@ -123,14 +123,19 @@ Chame com `quickshell ipc call meumodulo fazAlgo`. Pra usar num atalho, em `~/.c
 `Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "3" })'])`.
 O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tempo real: `hyprctl eval 'hl.config({...})'`.
 
-## Velocidade da rede (pílula de rede)
-- A pílula mostra ↓ download e ↑ upload ao vivo da interface com a rota padrão (cabo: `enp3s0`).
-  Liga/desliga em ⚙ → Módulos → "Velocidade da rede". Clique continua abrindo o popup de rede.
-- O popup de rede ganhou "Uso da rede": interface, velocidade, gráfico dos últimos 60 s
+## Pílula de rede
+- O que a pílula mostra é configurável em ⚙ → Módulos → "Pílula de rede" (`BarSettings.netShow*`):
+  ícone, nome da conexão (SSID ou interface), IP, ↓ download, ↑ upload e unidades completas
+  ("1.2 MB/s") ou curtas ("1.2M"). Padrão: ícone + ↓/↑. Salvo em `bar-settings.json`; "Restaurar padrão" volta.
+- Só o ícone ligado: a pílula some e o ícone vai pro grupo de botões rápidos (`netBtn` em `bar/Bar.qml`),
+  com o mesmo clique (abre o popup de rede).
+- Ícone conforme o estado (`SystemInfo.networkIcon`, também na central): 󰖪 sem rede, 󰤟 󰤢 󰤥 󰤨 Wi-Fi pela
+  força do sinal, 󰈀 cabo. Atualiza pelo `nmcli monitor`; o sinal do Wi-Fi é relido a cada
+  `wifiSignalInterval` (10 s) só quando está no Wi-Fi.
+- Velocidade: `bar/NetSpeed.qml` lê `/proc/net/route` e `/proc/net/dev` (sem processos) a cada
+  `netSpeedInterval` (1 s, `bar/Config.qml`). Só roda com ↓ ou ↑ ligados, ou com o popup aberto.
+- O popup de rede tem "Uso da rede": interface, velocidade, gráfico dos últimos 60 s
   (verde = download, azul = upload) e total desde o boot.
-- Código: `bar/NetSpeed.qml` (lê `/proc/net/route` e `/proc/net/dev`, sem processos externos).
-  Intervalo: `netSpeedInterval` em `bar/Config.qml` (1 s). Só roda quando a pílula mostra a velocidade
-  ou o popup está aberto.
 
 ## Pílula de música (barra)
 - Clique esquerdo = play/pause; botão direito = abre o mini player; meio = próxima faixa; roda = volume do player.
