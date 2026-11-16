@@ -12,7 +12,7 @@ import "../notifications"
 Scope {
   id: root
   property var theme: DefaultTheme {}
-  property string font: "JetBrains Mono Nerd Font"
+  property string font: Config.font
   property bool barVisible: true
   signal popupRequested(string name)
 
@@ -391,7 +391,7 @@ Scope {
                      : k === "rain" ? root.theme.accentCyan : k === "storm" ? root.theme.accentPrimary : root.theme.textSecondary;
               }
               font.pixelSize: BarSettings.px(14)
-              font.family: "JetBrainsMono Nerd Font Propo"
+              font.family: Config.iconFont
             }
             Text {
               anchors.verticalCenter: parent.verticalCenter
@@ -512,7 +512,7 @@ Scope {
                 text: ""  // nf-oct-cpu
                 color: root.theme.accentCyan
                 font.pixelSize: BarSettings.px(14)
-                font.family: "JetBrainsMono Nerd Font Propo"
+                font.family: Config.iconFont
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -539,7 +539,7 @@ Scope {
                 text: ""  // nf-fa-memory (RAM stick)
                 color: root.theme.accentGreen
                 font.pixelSize: BarSettings.px(14)
-                font.family: "JetBrainsMono Nerd Font Propo"
+                font.family: Config.iconFont
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -566,7 +566,7 @@ Scope {
                 text: "󰢮"
                 color: root.theme.accentPrimary
                 font.pixelSize: BarSettings.px(14)
-                font.family: "JetBrainsMono Nerd Font Propo"
+                font.family: Config.iconFont
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -1643,7 +1643,7 @@ Scope {
                   text: ""
                   color: root.theme.accentCyan
                   font.pixelSize: 16
-                  font.family: "JetBrainsMono Nerd Font Propo"
+                  font.family: Config.iconFont
                 }
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
@@ -1806,7 +1806,7 @@ Scope {
             BarButton {
               theme: root.theme
               text: "󰄪 Abrir btop"
-              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(["kitty", "-1", "fish", "-c", "btop"]); }
+              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(Config.btopCommand); }
             }
           }
 
@@ -1832,7 +1832,7 @@ Scope {
                   text: ""
                   color: root.theme.accentGreen
                   font.pixelSize: 16
-                  font.family: "JetBrainsMono Nerd Font Propo"
+                  font.family: Config.iconFont
                 }
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
@@ -1981,7 +1981,7 @@ Scope {
             BarButton {
               theme: root.theme
               text: "󰄪 Abrir btop"
-              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(["kitty", "-1", "fish", "-c", "btop"]); }
+              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(Config.btopCommand); }
             }
           }
 
@@ -2007,7 +2007,7 @@ Scope {
                   text: "󰢮"
                   color: root.theme.accentPrimary
                   font.pixelSize: 16
-                  font.family: "JetBrainsMono Nerd Font Propo"
+                  font.family: Config.iconFont
                 }
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
@@ -2078,7 +2078,7 @@ Scope {
             BarButton {
               theme: root.theme
               text: "󰄪 Abrir btop"
-              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(["kitty", "-1", "fish", "-c", "btop"]); }
+              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(Config.btopCommand); }
             }
           }
 
@@ -2262,7 +2262,7 @@ Scope {
                   text: "󰅖"
                   color: xMouse.containsMouse ? root.theme.accentRed : root.theme.textMuted
                   font.pixelSize: 12
-                  font.family: "JetBrainsMono Nerd Font Propo"
+                  font.family: Config.iconFont
                   MouseArea {
                     id: xMouse
                     anchors.fill: parent
@@ -2336,7 +2336,7 @@ Scope {
                   text: "󰝚"
                   color: root.theme.textMuted
                   font.pixelSize: 32
-                  font.family: "JetBrainsMono Nerd Font Propo"
+                  font.family: Config.iconFont
                 }
                 Image {
                   id: cover
@@ -2491,7 +2491,7 @@ Scope {
                     text: mediaPopup.p && mediaPopup.p.isPlaying ? "󰏤" : "󰐊"
                     color: root.theme.bgBase
                     font.pixelSize: 18
-                    font.family: "JetBrainsMono Nerd Font Propo"
+                    font.family: Config.iconFont
                   }
                   MouseArea {
                     id: playMouse
@@ -2538,7 +2538,7 @@ Scope {
                 text: "󰕾"
                 color: root.theme.textSecondary
                 font.pixelSize: 13
-                font.family: "JetBrainsMono Nerd Font Propo"
+                font.family: Config.iconFont
               }
               Item {
                 id: pvSlider

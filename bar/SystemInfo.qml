@@ -174,7 +174,7 @@ Singleton {
   }
 
   Timer {
-    interval: 2000
+    interval: Config.cpuInterval
     running: true
     repeat: true
     triggeredOnStart: true
@@ -212,12 +212,12 @@ Singleton {
 
   Timer {
     id: netDebounce
-    interval: 800
+    interval: Config.netDebounce
     onTriggered: netProc.running = true
   }
 
   Timer {
-    interval: 30000
+    interval: Config.netFallback
     running: true
     repeat: true
     onTriggered: {
@@ -246,7 +246,7 @@ Singleton {
   }
 
   Timer {
-    interval: 300000
+    interval: Config.diskInterval
     running: true
     repeat: true
     onTriggered: diskProc.running = true
@@ -288,7 +288,7 @@ Singleton {
   }
 
   Timer {
-    interval: 3600000
+    interval: Config.updatesInterval
     running: true
     repeat: true
     onTriggered: root.refreshUpdates()
@@ -296,7 +296,7 @@ Singleton {
 
   // first check a bit after startup so it doesn't compete with login
   Timer {
-    interval: 15000
+    interval: Config.updatesFirstDelay
     running: true
     onTriggered: root.refreshUpdates()
   }
@@ -373,7 +373,7 @@ Singleton {
   }
 
   Timer {
-    interval: 2000
+    interval: Config.detailInterval
     repeat: true
     triggeredOnStart: true
     running: root.cpuDetail || root.memDetail
@@ -449,7 +449,7 @@ Singleton {
   }
 
   Timer {
-    interval: 2000
+    interval: Config.gpuInterval
     repeat: true
     running: root.gpuAvailable
     triggeredOnStart: true

@@ -26,7 +26,7 @@ Rectangle {
     text: t.icon
     color: t.checked ? t.iconColor : t.theme.textMuted
     font.pixelSize: 13
-    font.family: "JetBrainsMono Nerd Font Propo"
+    font.family: Config.iconFont
   }
   Text {
     anchors.left: ic.right

@@ -5,7 +5,7 @@ Column {
   id: wp
   property var theme
   property string font: "JetBrains Mono Nerd Font"
-  readonly property string iconFont: "JetBrainsMono Nerd Font Propo"
+  readonly property string iconFont: Config.iconFont
   spacing: 12
 
   function kindColor(code, isDay) {

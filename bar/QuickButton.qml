@@ -34,7 +34,7 @@ Rectangle {
       text: btn.icon
       color: btn.iconColor
       font.pixelSize: BarSettings.px(14)
-      font.family: "JetBrainsMono Nerd Font Propo"
+      font.family: Config.iconFont
       Behavior on color { ColorAnimation { duration: 140 } }
     }
     Text {

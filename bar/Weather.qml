@@ -24,7 +24,7 @@ Singleton {
   property var hourly: []
   property var daily: []
 
-  readonly property string cachePath: Quickshell.env("HOME") + "/.local/state/quickshell/weather.json"
+  readonly property string cachePath: Config.stateDir + "/weather.json"
   property var _raw: null
 
   // ---------- WMO code helpers ----------
@@ -217,8 +217,8 @@ Singleton {
     onExited: (code) => { if (code !== 0) { root.loading = false; root.stale = true; retry.start(); } }
   }
 
-  Timer { id: retry; interval: 300000; onTriggered: root.refresh(false) }
-  Timer { interval: 1800000; running: true; repeat: true; onTriggered: root.refresh(false) }
+  Timer { id: retry; interval: Config.weatherRetry; onTriggered: root.refresh(false) }
+  Timer { interval: Config.weatherInterval; running: true; repeat: true; onTriggered: root.refresh(false) }
 
   Process {
     running: true

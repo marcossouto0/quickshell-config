@@ -33,7 +33,7 @@ Singleton {
     root.layoutChanged(n);
   }
   // troca para o próximo layout (mesmo comando do bind SUPER+CTRL+K)
-  function next() { Quickshell.execDetached(["hyprctl", "switchxkblayout", "current", "next"]); }
+  function next() { Quickshell.execDetached(Config.nextLayoutCommand); }
 
   Connections {
     target: Hyprland
