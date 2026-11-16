@@ -40,6 +40,13 @@ Singleton {
   // ---------- comandos externos ----------
   readonly property var btopCommand: ["kitty", "-1", "fish", "-c", "btop"]
   readonly property var nextLayoutCommand: ["hyprctl", "switchxkblayout", "current", "next"]
+  // botões de energia da central de controle (controlcenter/ControlCenter.qml)
+  readonly property var lockCommand: [Quickshell.env("HOME") + "/.local/share/quickshell-lockscreen/lock.sh"]
+  // mesmo comando do SUPER+M (binds.lua): hyprshutdown se existir, senão sai direto
+  readonly property var logoutCommand: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown -t \"Encerrando sessão...\" || hyprctl dispatch 'hl.dsp.exit()'"]
+  readonly property var rebootCommand: ["systemctl", "reboot"]
+  readonly property var poweroffCommand: ["systemctl", "poweroff"]
+  readonly property int wifiInterval: 10000        // releitura das redes Wi-Fi (só com a central aberta)
 
   // ---------- arquivos de estado ----------
   readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/quickshell"

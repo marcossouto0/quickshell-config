@@ -14,6 +14,7 @@ shell.qml                 ponto de entrada: cria cada módulo e passa o tema (ts
 ├── bar/                  barra, popups, menu ⚙ e serviços que a barra usa
 ├── osd/                  OSD de volume/brilho e OSD de layout de teclado
 ├── overview/             visão geral dos workspaces (Alt+Tab)
+├── controlcenter/        central de controle (painel da direita, SUPER+N)
 ├── notifications/        servidor de notificações, popups e histórico
 ├── app-launcher/         lançador de apps
 ├── wallpaper/            seletor de papel de parede
@@ -51,6 +52,7 @@ Onde ficam as coisas que você costuma querer mudar:
 | `bar/Pomodoro.qml`, `GameMode.qml`, `KeyboardLayout.qml` | Serviços do Pomodoro, modo jogo e layout de teclado |
 | `osd/OSD.qml`, `osd/LayoutOSD.qml` | OSD de volume/brilho e de layout de teclado |
 | `overview/Overview.qml`, `OverviewScreen.qml`, `WsTile.qml` | Visão geral (estado/IPC, a tela da visão geral e um workspace desenhado) |
+| `controlcenter/ControlCenter.qml`, `CCTile.qml`, `Wifi.qml`, `bar/CCState.qml` | Central de controle (painel, botão grande, Wi-Fi via nmcli, estado aberta/fechada) |
 | `notifications/*` | Notificações e histórico (`NotificationService.qml`) |
 | `theme-switcher/Theme.qml` | Tema atual; aplica cores no Hyprland, kitty e GTK |
 
@@ -137,6 +139,19 @@ O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tem
   se for do mesmo workspace, ela passa um instante pelo `special:qsoverview`); área vazia = só mover;
   janela flutuante = vai pro ponto solto (`move({ x, y, relative = false })`, coordenadas globais).
 
+## Central de controle (SUPER+N)
+
+- Abre pelo botão  da barra, por **SUPER+N** (`binds.lua`) ou `quickshell ipc call controlcenter toggle`.
+  O estado (aberta e em qual monitor) fica em `bar/CCState.qml`, pra barra e o painel conversarem.
+- Botões grandes: Wi-Fi (sem placa Wi-Fi vira "Rede" e só mostra a cabeada), Bluetooth (`Quickshell.Bluetooth`,
+  precisa do bluetoothd), modo jogo (`GameMode`), Não perturbe (`NotificationService`), microfone (Pipewire), bloquear.
+- Embaixo: volume/microfone, mini player (MPRIS), redes Wi-Fi (`controlcenter/Wifi.qml`: `nmcli`, só consulta com
+  o painel aberto; rede nova com senha abre um campo), dispositivos Bluetooth, tema e energia.
+- Comandos de energia ficam em `bar/Config.qml` (`lockCommand`, `logoutCommand`, `rebootCommand`, `poweroffCommand`).
+  Reiniciar e desligar pedem confirmação.
+- Menu ⚙ → Módulos: "Central de controle" liga/desliga; "Ocultar o que está na central" tira da barra
+  volume, rede, microfone e modo jogo (`BarSettings.ccHides`).
+
 ## Comandos IPC
 
 Liste todos com `quickshell ipc show`.
@@ -147,6 +162,7 @@ Liste todos com `quickshell ipc show`.
 | `quickshell ipc call bar popup <nome>` | Abre um popup no monitor focado: calendar, volume, network, updates, weather, cpu, ram, gpu, notifications, media, pomodoro, settings |
 | `quickshell ipc call bar settings` | Abre o menu ⚙ |
 | `quickshell ipc call overview toggle \| open \| close` | Visão geral |
+| `quickshell ipc call controlcenter toggle \| open \| close` | Central de controle |
 | `quickshell ipc call overview altTab \| altTabPrev \| commit` | Usados pelo Alt+Tab |
 | `quickshell ipc call overview drop <endereço> <ws> <zona> <alvo>` | Arruma uma janela como no arraste (zona: ws, swap, left, right, top, bottom) |
 | `quickshell ipc call pomodoro toggle \| reset \| skip` | Pomodoro |

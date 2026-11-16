@@ -20,6 +20,7 @@ import "osd"
 import "monitor-manager"
 import "idle-inhibitor"
 import "overview"
+import "controlcenter"
 
 Scope {
   ThemeSwitcher { id: ts }
@@ -30,6 +31,7 @@ Scope {
   OSD { theme: ts.theme }
   LayoutOSD { theme: ts.theme }
   Overview { theme: ts.theme }
+  ControlCenter { theme: ts.theme }
   MonitorManager { theme: ts.theme }
   CaffeineToggle { theme: ts.theme }
 }

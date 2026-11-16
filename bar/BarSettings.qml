@@ -35,6 +35,8 @@ Singleton {
   property alias showLayout: adapter.showLayout
   property alias layoutOsd: adapter.layoutOsd
   property alias overviewLive: adapter.overviewLive
+  property alias controlCenter: adapter.controlCenter     // central de controle (botão  + SUPER+N)
+  property alias ccHideCovered: adapter.ccHideCovered     // esconder da barra o que já está na central
   property alias position: adapter.position
   property alias floating: adapter.floating
   property alias opacity: adapter.opacity
@@ -60,6 +62,8 @@ Singleton {
   readonly property int windowHeight: innerHeight + edgeGap
   readonly property int radius: floating ? rounding : 0
   readonly property bool atBottom: position === "bottom"
+  // true = volume, rede, microfone e modo jogo saem da barra (ficam só na central)
+  readonly property bool ccHides: controlCenter && ccHideCovered
   function px(n) { return Math.round(n * fontScale); }
 
   readonly property var defaults: ({
@@ -84,6 +88,8 @@ Singleton {
     showLayout: true,
     layoutOsd: true,
     overviewLive: true,
+    controlCenter: true,
+    ccHideCovered: false,
     position: "top",
     floating: true,
     opacity: 0.85,
@@ -146,6 +152,8 @@ Singleton {
       property bool showLayout: true
       property bool layoutOsd: true
       property bool overviewLive: true
+      property bool controlCenter: true
+      property bool ccHideCovered: false
       property string position: "top"
       property bool floating: true
       property real opacity: 0.85

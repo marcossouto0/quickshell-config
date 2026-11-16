@@ -80,7 +80,9 @@ Column {
         { key: "showNotifications", label: "Notificações", ic: "󰂚", col: "textPrimary" },
         { key: "showTray", label: "Bandeja", ic: "\uf0c9", col: "textSecondary" },
         { key: "layoutOsd", label: "OSD de layout", ic: "󰌌", col: "accentCyan" },
-        { key: "overviewLive", label: "Miniaturas (Alt+Tab)", ic: "󰕰", col: "accentPrimary" }
+        { key: "overviewLive", label: "Miniaturas (Alt+Tab)", ic: "󰕰", col: "accentPrimary" },
+        { key: "controlCenter", label: "Central de controle", ic: "\uf1de", col: "accentPrimary" },
+        { key: "ccHideCovered", label: "Ocultar o que está na central", ic: "󰘓", col: "textSecondary" }
       ]
       SToggle {
         required property var modelData

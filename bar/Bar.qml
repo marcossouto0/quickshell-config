@@ -443,7 +443,7 @@ Scope {
           Pill {
             id: volPill
             theme: root.theme
-            visible: BarSettings.showVolume
+            visible: BarSettings.showVolume && !BarSettings.ccHides
             hPadding: 6
             active: barWin.openPopup === "volume"
 
@@ -614,7 +614,7 @@ Scope {
             Pill {
               id: netPill
               theme: root.theme
-              visible: BarSettings.showNetwork
+              visible: BarSettings.showNetwork && !BarSettings.ccHides
               hPadding: 6
               active: barWin.openPopup === "network"
               onClicked: barWin.togglePopup("network")
@@ -696,7 +696,7 @@ Scope {
                 readonly property var src: Pipewire.defaultAudioSource
                 readonly property bool ok: src !== null && src.audio !== null
                 readonly property bool muted: !ok || src.audio.muted
-                visible: BarSettings.showMic && src !== null
+                visible: BarSettings.showMic && src !== null && !BarSettings.ccHides
                 icon: muted ? "󰍭" : "󰍬"
                 iconColor: muted ? root.theme.accentRed : root.theme.accentGreen
                 active: muted && ok
@@ -737,7 +737,7 @@ Scope {
               QuickButton {
                 id: gameBtn
                 theme: root.theme
-                visible: BarSettings.showGameMode
+                visible: BarSettings.showGameMode && !BarSettings.ccHides
                 icon: "󰊗"
                 iconColor: GameMode.enabled ? root.theme.accentGreen : root.theme.textSecondary
                 active: GameMode.enabled
@@ -775,6 +775,19 @@ Scope {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Layout do teclado: " + KeyboardLayout.name
                 onClicked: KeyboardLayout.next()
+              }
+
+              // Central de controle (controlcenter/ControlCenter.qml) — abre neste monitor
+              QuickButton {
+                id: ccBtn
+                theme: root.theme
+                visible: BarSettings.controlCenter
+                icon: "\uf1de"
+                iconColor: root.theme.accentPrimary
+                active: CCState.open && CCState.screenName === barWin.modelData.name
+                Accessible.role: Accessible.Button
+                Accessible.name: "Central de controle"
+                onClicked: { barWin.openPopup = ""; CCState.toggle(barWin.modelData.name); }
               }
 
               // Bar settings (always visible so the menu can't be lost)
