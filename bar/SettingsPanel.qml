@@ -75,49 +75,103 @@ Column {
   }
 
   // ---------- Módulos ----------
-  Grid {
+  // Uma linha por item (ícone, nome, descrição e interruptor), em seções. Rola se passar da altura.
+  // Pra adicionar um item: ponha { key, label, desc, ic, col } na seção certa de `sections`
+  // (key = propriedade de BarSettings).
+  Flickable {
+    id: modFlick
     visible: sp.tab === "modules"
     width: parent.width
-    columns: 2
-    columnSpacing: 6
-    rowSpacing: 2
-    Repeater {
-      model: [
-        { key: "showClock", label: "Relógio", ic: "\uf017", col: "accentPrimary" },
-        { key: "showWorkspaces", label: "Workspaces", ic: "\uf009", col: "accentPrimary" },
-        { key: "showMedia", label: "Música", ic: "\uf001", col: "accentGreen" },
-        { key: "showTitle", label: "Título da janela", ic: "\uf2d0", col: "textSecondary" },
-        { key: "showWeather", label: "Clima", ic: "\ue302", col: "accentOrange" },
-        { key: "showUpdates", label: "Atualizações", ic: "󰏔", col: "accentOrange" },
-        { key: "showVolume", label: "Volume", ic: "\uf028", col: "accentPrimary" },
-        { key: "showCpu", label: "CPU", ic: "\uf4bc", col: "accentCyan" },
-        { key: "showRam", label: "RAM", ic: "\uefc5", col: "accentGreen" },
-        { key: "showGpu", label: "GPU", ic: "󰢮", col: "accentPrimary" },
-        { key: "showDisk", label: "Disco", ic: "󰋊", col: "accentOrange" },
-        { key: "showNetwork", label: "Rede", ic: "󰈀", col: "accentGreen" },
-        { key: "showTemp", label: "Temperatura", ic: "󰔏", col: "accentRed" },
-        { key: "showLayout", label: "Layout do teclado", ic: "\uf11c", col: "accentCyan" },
-        { key: "showMic", label: "Microfone", ic: "󰍬", col: "accentGreen" },
-        { key: "showPomodoro", label: "Pomodoro", ic: "󰔛", col: "accentOrange" },
-        { key: "showGameMode", label: "Modo jogo", ic: "󰊗", col: "accentGreen" },
-        { key: "showNotifications", label: "Notificações", ic: "󰂚", col: "textPrimary" },
-        { key: "showTray", label: "Bandeja", ic: "\uf0c9", col: "textSecondary" },
-        { key: "layoutOsd", label: "OSD de layout", ic: "󰌌", col: "accentCyan" },
-        { key: "overviewLive", label: "Miniaturas (Alt+Tab)", ic: "󰕰", col: "accentPrimary" },
-        { key: "controlCenter", label: "Central de controle", ic: "\uf1de", col: "accentPrimary" },
-        { key: "ccHideCovered", label: "Ocultar o que está na central", ic: "󰘓", col: "textSecondary" }
-      ]
-      SToggle {
-        required property var modelData
-        width: (sp.width - 6) / 2
-        theme: sp.theme
-        font: sp.font
-        icon: modelData.ic
-        iconColor: sp.theme[modelData.col]
-        label: modelData.label
-        checked: BarSettings[modelData.key]
-        onToggled: (v) => BarSettings[modelData.key] = v
+    height: Math.min(modCol.implicitHeight, 470)
+    contentHeight: modCol.implicitHeight
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+
+    readonly property var sections: [
+      { title: "Barra", items: [
+        { key: "showClock", label: "Relógio", desc: "Hora e data; clique abre o calendário", ic: "\uf017", col: "accentPrimary" },
+        { key: "showWorkspaces", label: "Workspaces", desc: "Os 5 workspaces deste monitor", ic: "\uf009", col: "accentPrimary" },
+        { key: "showMedia", label: "Música", desc: "Faixa tocando; clique abre o mini player", ic: "\uf001", col: "accentGreen" },
+        { key: "showTitle", label: "Título da janela", desc: "Nome da janela em foco, no centro", ic: "\uf2d0", col: "textSecondary" },
+        { key: "showWeather", label: "Clima", desc: "Temperatura; clique abre a previsão", ic: "\ue302", col: "accentOrange" },
+        { key: "showUpdates", label: "Atualizações", desc: "Pacotes do pacman e do AUR pra atualizar", ic: "󰏔", col: "accentOrange" },
+        { key: "showTray", label: "Bandeja", desc: "Ícones dos apps em segundo plano", ic: "\uf0c9", col: "textSecondary" }
+      ]},
+      { title: "Sistema", items: [
+        { key: "showCpu", label: "CPU", desc: "Uso do processador; clique mostra os processos", ic: "\uf4bc", col: "accentCyan" },
+        { key: "showRam", label: "RAM", desc: "Memória em uso; clique mostra os detalhes", ic: "\uefc5", col: "accentGreen" },
+        { key: "showGpu", label: "GPU", desc: "Uso da placa de vídeo", ic: "󰢮", col: "accentPrimary" },
+        { key: "showDisk", label: "Disco", desc: "Espaço usado no /", ic: "󰋊", col: "accentOrange" },
+        { key: "showTemp", label: "Temperatura", desc: "Temperatura do processador", ic: "󰔏", col: "accentRed" },
+        { key: "showNetwork", label: "Rede", desc: "Conexão atual; clique mostra os detalhes", ic: "󰈀", col: "accentGreen" },
+        { key: "showVolume", label: "Volume", desc: "Volume do som; rolar ajusta", ic: "\uf028", col: "accentPrimary" },
+        { key: "showMic", label: "Microfone", desc: "Clique liga/desliga o mudo", ic: "󰍬", col: "accentGreen" }
+      ]},
+      { title: "Ferramentas", items: [
+        { key: "showPomodoro", label: "Pomodoro", desc: "Timer de foco e pausas", ic: "󰔛", col: "accentOrange" },
+        { key: "showGameMode", label: "Modo jogo", desc: "Botão que desliga animações e efeitos", ic: "󰊗", col: "accentGreen" },
+        { key: "showNotifications", label: "Notificações", desc: "Sino com o histórico; clique direito = Não perturbe", ic: "󰂚", col: "textPrimary" }
+      ]},
+      { title: "Teclado", items: [
+        { key: "showLayout", label: "Layout do teclado", desc: "Indicador BR/US na barra; clique troca", ic: "\uf11c", col: "accentCyan" },
+        { key: "layoutOsd", label: "Popup ao trocar o layout", desc: "Cartão rápido no meio da tela", ic: "󰌌", col: "accentCyan" }
+      ]},
+      { title: "Visão geral (Alt+Tab)", items: [
+        { key: "overviewLive", label: "Miniaturas ao vivo", desc: "Mostra o conteúdo das janelas; desligado = só ícone e título", ic: "󰕰", col: "accentPrimary" }
+      ]},
+      { title: "Central de controle", items: [
+        { key: "controlCenter", label: "Central de controle", desc: "Painel da direita (botão \uf1de na barra e SUPER+N)", ic: "\uf1de", col: "accentPrimary" },
+        { key: "ccHideCovered", label: "Ocultar o que está na central", desc: "Tira da barra volume, rede, microfone e modo jogo", ic: "󰘓", col: "textSecondary" }
+      ]}
+    ]
+
+    Column {
+      id: modCol
+      width: modFlick.width - (modFlick.contentHeight > modFlick.height ? 8 : 0)
+      spacing: 4
+      Repeater {
+        model: modFlick.sections
+        Column {
+          required property var modelData
+          required property int index
+          width: modCol.width
+          spacing: 1
+          Text {
+            topPadding: index === 0 ? 0 : 6
+            bottomPadding: 2
+            text: modelData.title
+            color: sp.theme.accentPrimary
+            font.pixelSize: 11
+            font.bold: true
+            font.family: sp.font
+          }
+          Repeater {
+            model: modelData.items
+            SToggle {
+              required property var modelData
+              width: modCol.width
+              theme: sp.theme
+              font: sp.font
+              icon: modelData.ic
+              iconColor: sp.theme[modelData.col]
+              label: modelData.label
+              desc: modelData.desc
+              checked: BarSettings[modelData.key]
+              onToggled: (v) => BarSettings[modelData.key] = v
+            }
+          }
+        }
       }
+    }
+    // indicador de rolagem
+    Rectangle {
+      visible: modFlick.contentHeight > modFlick.height
+      x: modFlick.width - 4
+      y: modFlick.contentY + modFlick.height * (modFlick.contentY / modFlick.contentHeight)
+      width: 3
+      height: modFlick.height * (modFlick.height / modFlick.contentHeight)
+      radius: 2
+      color: sp.theme.bgBorder
     }
   }
 
