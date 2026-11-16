@@ -117,6 +117,20 @@ Chame com `quickshell ipc call meumodulo fazAlgo`. Pra usar num atalho, em `~/.c
 `Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "3" })'])`.
 O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tempo real: `hyprctl eval 'hl.config({...})'`.
 
+## Visão geral (Alt+Tab)
+
+- `overview/Overview.qml` guarda o estado (aberta, seleção, arraste) e faz as chamadas ao Hyprland;
+  `overview/OverviewScreen.qml` desenha cada monitor e calcula onde a janela arrastada vai cair (`hitTest`).
+- Teclado: o Alt+Tab do `binds.lua` entra no submap `overview` do Hyprland (Alt+Tab, Alt+Shift+Tab,
+  Esc e Enter funcionam lá mesmo sem o Quickshell). Soltar o Alt é detectado pelo QML
+  (`Keys.onReleased`), porque o Hyprland não dispara bind de soltar tecla depois de um combo.
+  Ao fechar, o Quickshell faz `hl.dsp.submap("reset")`. Se ficar preso: `hyprctl dispatch 'hl.dsp.submap("reset")'`.
+- Arrastar (vale entre monitores): centro de outra janela = trocar de lugar (`hl.dsp.window.swap`);
+  bordas = colocar daquele lado (foca o alvo, `hl.dsp.layout("preselect l|r|u|d")` e move a janela —
+  se for do mesmo workspace, ela passa um instante pelo `special:qsoverview`); área vazia = só mover;
+  janela flutuante = vai pro ponto solto (`move({ x, y, relative = false })`, coordenadas globais).
+- Se o Hyprland cancelar o arraste ao passar pro outro monitor, a janela fica "na mão": clique onde quer soltar.
+
 ## Comandos IPC
 
 Liste todos com `quickshell ipc show`.
@@ -128,6 +142,7 @@ Liste todos com `quickshell ipc show`.
 | `quickshell ipc call bar settings` | Abre o menu ⚙ |
 | `quickshell ipc call overview toggle \| open \| close` | Visão geral |
 | `quickshell ipc call overview altTab \| altTabPrev \| commit` | Usados pelo Alt+Tab |
+| `quickshell ipc call overview drop <endereço> <ws> <zona> <alvo>` | Arruma uma janela como no arraste (zona: ws, swap, left, right, top, bottom) |
 | `quickshell ipc call pomodoro toggle \| reset \| skip` | Pomodoro |
 | `quickshell ipc call gamemode toggle \| on \| off` | Modo jogo |
 | `quickshell ipc call notifications dismiss_all \| dnd_toggle` | Notificações |
