@@ -50,13 +50,14 @@ Scope {
       mask: Region {}
       anchors { bottom: true }
       margins.bottom: 110
-      implicitWidth: 240
+      // a janela acompanha o cartão (nomes longos como "Portuguese (Brazil)" não cortam)
+      implicitWidth: Math.min(card.width + 24, modelData.width - 40)
       implicitHeight: 76
 
       Rectangle {
         id: card
         anchors.centerIn: parent
-        width: row.implicitWidth + 36
+        width: row.implicitWidth + 40
         height: 64
         radius: 18
         color: Qt.rgba(root.theme.bgBase.r, root.theme.bgBase.g, root.theme.bgBase.b, 0.94)
