@@ -121,7 +121,7 @@ Column {
         { key: "overviewLive", label: "Miniaturas ao vivo", desc: "Mostra o conteúdo das janelas; desligado = só ícone e título", ic: "󰕰", col: "accentPrimary" }
       ]},
       { title: "Central de controle", items: [
-        { key: "controlCenter", label: "Central de controle", desc: "Painel da direita (botão \uf1de na barra e SUPER+N)", ic: "\uf1de", col: "accentPrimary" },
+        { key: "controlCenter", label: "Ícone da central na barra", desc: "Só tira o botão \uf1de da barra; SUPER+N sempre abre a central", ic: "\uf1de", col: "accentPrimary" },
         { key: "ccHideCovered", label: "Ocultar o que está na central", desc: "Tira da barra volume, rede, microfone e modo jogo", ic: "󰘓", col: "textSecondary" }
       ]}
     ]

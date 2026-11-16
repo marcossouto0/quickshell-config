@@ -6,7 +6,8 @@
 // Mesmo esquema dos popups da barra: camada overlay transparente em tela cheia, clique fora
 // fecha, a faixa da barra continua clicável, teclado só "OnDemand" (o campo de senha
 // recebe foco quando você clica nele; Esc fecha depois de clicar no painel).
-// Liga/desliga: menu ⚙ → Módulos → "Central de controle" (BarSettings.controlCenter).
+// Menu ⚙ → Módulos → "Ícone da central na barra" (BarSettings.controlCenter) só tira o botão da barra;
+// SUPER+N e `quickshell ipc call controlcenter toggle` abrem sempre.
 // Depende de: bar/CCState, BarSettings, Config, GameMode, SystemInfo, NotificationService,
 // Pipewire, Mpris, Quickshell.Bluetooth, Wifi.qml (nmcli). Usado em: shell.qml.
 import Quickshell
@@ -28,8 +29,9 @@ Scope {
 
   IpcHandler {
     target: "controlcenter"
-    function toggle(): void { if (BarSettings.controlCenter) CCState.toggle(""); }
-    function open(): void { if (BarSettings.controlCenter && !CCState.open) CCState.toggle(""); }
+    // funcionam sempre, mesmo com o ícone da central desligado nos Módulos
+    function toggle(): void { CCState.toggle(""); }
+    function open(): void { if (!CCState.open) CCState.toggle(""); }
     function close(): void { CCState.close(); }
   }
 

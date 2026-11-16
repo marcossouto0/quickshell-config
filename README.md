@@ -171,8 +171,9 @@ O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tem
   o painel aberto; rede nova com senha abre um campo), dispositivos Bluetooth, tema e energia.
 - Comandos de energia ficam em `bar/Config.qml` (`lockCommand`, `logoutCommand`, `rebootCommand`, `poweroffCommand`).
   Reiniciar e desligar pedem confirmação.
-- Menu ⚙ → Módulos: "Central de controle" liga/desliga; "Ocultar o que está na central" tira da barra
-  volume, rede, microfone e modo jogo (`BarSettings.ccHides`).
+- Menu ⚙ → Módulos: "Ícone da central na barra" só tira o botão da barra (SUPER+N e o IPC continuam
+  abrindo a central). "Ocultar o que está na central" tira da barra volume, rede, microfone e modo jogo
+  (`BarSettings.ccHides`), independente do ícone.
 
 ## Notificações
 
