@@ -28,7 +28,7 @@ Scope {
   IpcHandler {
     target: "bar"
     function toggle(): void { root.barVisible = !root.barVisible; }
-    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather)
+    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram)
     function popup(name: string): void { root.popupRequested(name); }
   }
 
@@ -461,11 +461,13 @@ Scope {
             id: sysInfo
             spacing: 4
 
-            // CPU
+            // CPU (click: details)
             Pill {
+              id: cpuPill
               theme: root.theme
               hPadding: 6
-              interactive: false
+              active: barWin.openPopup === "cpu"
+              onClicked: barWin.togglePopup("cpu")
               Accessible.role: Accessible.StaticText
               Accessible.name: "CPU: " + SystemInfo.cpuUsage
 
@@ -485,11 +487,13 @@ Scope {
               }
             }
 
-            // RAM
+            // RAM (click: details)
             Pill {
+              id: ramPill
               theme: root.theme
               hPadding: 6
-              interactive: false
+              active: barWin.openPopup === "ram"
+              onClicked: barWin.togglePopup("ram")
               Accessible.role: Accessible.StaticText
               Accessible.name: "RAM: " + SystemInfo.memoryUsage
 
@@ -674,7 +678,7 @@ Scope {
       PanelWindow {
         id: popupLayer
         screen: barWin.modelData
-        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible
+        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -1293,6 +1297,370 @@ Scope {
                 font.pixelSize: 10
                 font.family: root.font
               }
+            }
+          }
+
+          // ---- CPU ----
+          BarPopup {
+            id: cpuPopup
+            theme: root.theme
+            anchorItem: cpuPill
+            barWindow: barWin
+            popupWidth: 320
+            open: barWin.openPopup === "cpu"
+            onCloseRequested: barWin.openPopup = ""
+            onOpenChanged: SystemInfo.cpuDetailRefs = Math.max(0, SystemInfo.cpuDetailRefs + (open ? 1 : -1))
+
+            Item {
+              width: parent.width
+              height: 22
+              Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: ""
+                  color: root.theme.accentCyan
+                  font.pixelSize: 16
+                  font.family: "JetBrainsMono Nerd Font Propo"
+                }
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: "Processador"
+                  color: root.theme.accentCyan
+                  font.pixelSize: 12
+                  font.family: root.font
+                  font.bold: true
+                }
+              }
+              Text {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: SystemInfo.cpuUsage
+                color: root.theme.textPrimary
+                font.pixelSize: 16
+                font.family: root.font
+                font.bold: true
+              }
+            }
+            Text {
+              width: parent.width
+              text: SystemInfo.cpuModel + " · " + SystemInfo.coreCount + " threads"
+              color: root.theme.textSecondary
+              font.pixelSize: 10
+              font.family: root.font
+              elide: Text.ElideRight
+            }
+
+            HistoryGraph {
+              width: parent.width
+              theme: root.theme
+              lineColor: root.theme.accentCyan
+              values: SystemInfo.cpuHistory
+              capacity: SystemInfo.historyLength
+            }
+            Text {
+              width: parent.width
+              text: "últimos 60 s"
+              horizontalAlignment: Text.AlignRight
+              color: root.theme.textMuted
+              font.pixelSize: 9
+              font.family: root.font
+              topPadding: -6
+            }
+
+            // per-thread bars
+            Text {
+              text: "Uso por núcleo"
+              color: root.theme.textMuted
+              font.pixelSize: 10
+              font.family: root.font
+            }
+            Row {
+              id: coreRow
+              width: parent.width
+              spacing: 4
+              readonly property int n: Math.max(1, SystemInfo.coreCount)
+              Repeater {
+                model: coreRow.n
+                Column {
+                  required property int index
+                  readonly property real usage: SystemInfo.coreUsage[index] || 0
+                  spacing: 2
+                  width: (coreRow.width - (coreRow.n - 1) * coreRow.spacing) / coreRow.n
+                  Rectangle {
+                    width: parent.width
+                    height: 36
+                    radius: 3
+                    color: root.theme.bgSurface
+                    border.width: 1
+                    border.color: root.theme.bgBorder
+                    clip: true
+                    Rectangle {
+                      anchors.bottom: parent.bottom
+                      width: parent.width
+                      height: parent.height * Math.min(100, parent.parent.usage) / 100
+                      radius: 3
+                      color: parent.parent.usage >= 85 ? root.theme.accentRed : parent.parent.usage >= 60 ? root.theme.accentOrange : root.theme.accentCyan
+                      Behavior on height { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                      Behavior on color { ColorAnimation { duration: 200 } }
+                    }
+                  }
+                  Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: parent.index
+                    color: root.theme.textMuted
+                    font.pixelSize: 8
+                    font.family: root.font
+                  }
+                }
+              }
+            }
+
+            Column {
+              width: parent.width
+              spacing: 2
+              InfoRow { theme: root.theme; label: "Frequência"; value: SystemInfo.cpuFreq || "…" }
+              InfoRow {
+                theme: root.theme; label: "Temperatura"; value: SystemInfo.temperature
+                valueColor: parseInt(SystemInfo.temperature) >= 85 ? root.theme.accentRed : parseInt(SystemInfo.temperature) >= 70 ? root.theme.accentOrange : root.theme.textPrimary
+              }
+              InfoRow { theme: root.theme; label: "Carga (1/5/15 min)"; value: SystemInfo.loadAvg || "…" }
+              InfoRow { theme: root.theme; label: "Ligado há"; value: SystemInfo.uptime || "…" }
+            }
+
+            Rectangle { width: parent.width; height: 1; color: root.theme.bgBorder }
+
+            Text {
+              text: "Processos que mais usam CPU"
+              color: root.theme.textMuted
+              font.pixelSize: 10
+              font.family: root.font
+            }
+            Column {
+              width: parent.width
+              spacing: 3
+              Repeater {
+                model: SystemInfo.topCpu
+                Item {
+                  required property var modelData
+                  width: parent.width
+                  height: 18
+                  Rectangle {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: parent.height
+                    radius: 4
+                    width: parent.width * Math.min(100, parent.modelData.value) / 100
+                    color: Qt.rgba(root.theme.accentCyan.r, root.theme.accentCyan.g, root.theme.accentCyan.b, 0.18)
+                    Behavior on width { NumberAnimation { duration: 250 } }
+                  }
+                  Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: cpuVal.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.modelData.name
+                    elide: Text.ElideRight
+                    color: root.theme.textPrimary
+                    font.pixelSize: 10
+                    font.family: root.font
+                  }
+                  Text {
+                    id: cpuVal
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.modelData.value.toFixed(1) + "%"
+                    color: root.theme.textSecondary
+                    font.pixelSize: 10
+                    font.family: root.font
+                  }
+                }
+              }
+            }
+
+            BarButton {
+              theme: root.theme
+              text: "󰄪 Abrir btop"
+              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(["kitty", "-1", "fish", "-c", "btop"]); }
+            }
+          }
+
+          // ---- RAM ----
+          BarPopup {
+            id: ramPopup
+            theme: root.theme
+            anchorItem: ramPill
+            barWindow: barWin
+            popupWidth: 320
+            open: barWin.openPopup === "ram"
+            onCloseRequested: barWin.openPopup = ""
+            onOpenChanged: SystemInfo.memDetailRefs = Math.max(0, SystemInfo.memDetailRefs + (open ? 1 : -1))
+
+            Item {
+              width: parent.width
+              height: 22
+              Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: ""
+                  color: root.theme.accentGreen
+                  font.pixelSize: 16
+                  font.family: "JetBrainsMono Nerd Font Propo"
+                }
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: "Memória"
+                  color: root.theme.accentGreen
+                  font.pixelSize: 12
+                  font.family: root.font
+                  font.bold: true
+                }
+              }
+              Text {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: SystemInfo.memoryUsage
+                color: root.theme.textPrimary
+                font.pixelSize: 16
+                font.family: root.font
+                font.bold: true
+              }
+            }
+            Text {
+              width: parent.width
+              text: SystemInfo.gib(SystemInfo.memUsedKb) + " de " + SystemInfo.gib(SystemInfo.memTotalKb) + " em uso"
+              color: root.theme.textSecondary
+              font.pixelSize: 10
+              font.family: root.font
+            }
+
+            // stacked bar: used | cache | free
+            Rectangle {
+              id: memBar
+              width: parent.width
+              height: 10
+              radius: 5
+              color: root.theme.bgSurface
+              border.width: 1
+              border.color: root.theme.bgBorder
+              clip: true
+              readonly property real total: Math.max(1, SystemInfo.memTotalKb)
+              Row {
+                anchors.fill: parent
+                anchors.margins: 1
+                Rectangle {
+                  height: parent.height
+                  width: parent.width * SystemInfo.memUsedKb / memBar.total
+                  color: root.theme.accentGreen
+                  Behavior on width { NumberAnimation { duration: 250 } }
+                }
+                Rectangle {
+                  height: parent.height
+                  width: parent.width * Math.max(0, Math.min(SystemInfo.memCachedKb + SystemInfo.memBuffersKb, SystemInfo.memAvailKb)) / memBar.total
+                  color: Qt.rgba(root.theme.accentGreen.r, root.theme.accentGreen.g, root.theme.accentGreen.b, 0.35)
+                  Behavior on width { NumberAnimation { duration: 250 } }
+                }
+              }
+            }
+
+            HistoryGraph {
+              width: parent.width
+              theme: root.theme
+              lineColor: root.theme.accentGreen
+              values: SystemInfo.memHistory
+              capacity: SystemInfo.historyLength
+            }
+            Text {
+              width: parent.width
+              text: "últimos 60 s"
+              horizontalAlignment: Text.AlignRight
+              color: root.theme.textMuted
+              font.pixelSize: 9
+              font.family: root.font
+              topPadding: -6
+            }
+
+            Column {
+              width: parent.width
+              spacing: 2
+              InfoRow { theme: root.theme; label: "Em uso"; value: SystemInfo.gib(SystemInfo.memUsedKb); valueColor: root.theme.accentGreen }
+              InfoRow { theme: root.theme; label: "Disponível"; value: SystemInfo.gib(SystemInfo.memAvailKb) }
+              InfoRow { theme: root.theme; label: "Cache"; value: SystemInfo.gib(SystemInfo.memCachedKb) }
+              InfoRow { theme: root.theme; label: "Buffers"; value: SystemInfo.mib(SystemInfo.memBuffersKb) }
+              InfoRow {
+                theme: root.theme; label: "Swap"
+                value: SystemInfo.swapTotalKb > 0 ? SystemInfo.mib(SystemInfo.swapUsedKb) + " / " + SystemInfo.gib(SystemInfo.swapTotalKb) : "desativada"
+                valueColor: SystemInfo.swapTotalKb > 0 && SystemInfo.swapUsedKb / SystemInfo.swapTotalKb > 0.5 ? root.theme.accentOrange : root.theme.textPrimary
+              }
+              InfoRow {
+                theme: root.theme; label: "Zswap"
+                visible: SystemInfo.zswappedKb > 0 || SystemInfo.zswapKb > 0
+                value: SystemInfo.mib(SystemInfo.zswapKb) + " usados · guarda " + SystemInfo.mib(SystemInfo.zswappedKb)
+              }
+            }
+
+            Rectangle { width: parent.width; height: 1; color: root.theme.bgBorder }
+
+            Text {
+              text: "Processos que mais usam memória"
+              color: root.theme.textMuted
+              font.pixelSize: 10
+              font.family: root.font
+            }
+            Column {
+              width: parent.width
+              spacing: 3
+              Repeater {
+                model: SystemInfo.topMem
+                Item {
+                  required property var modelData
+                  width: parent.width
+                  height: 18
+                  Rectangle {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: parent.height
+                    radius: 4
+                    width: parent.width * Math.min(1, parent.modelData.kb / Math.max(1, SystemInfo.memTotalKb))
+                    color: Qt.rgba(root.theme.accentGreen.r, root.theme.accentGreen.g, root.theme.accentGreen.b, 0.18)
+                    Behavior on width { NumberAnimation { duration: 250 } }
+                  }
+                  Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: memVal.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.modelData.name
+                    elide: Text.ElideRight
+                    color: root.theme.textPrimary
+                    font.pixelSize: 10
+                    font.family: root.font
+                  }
+                  Text {
+                    id: memVal
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: SystemInfo.mib(parent.modelData.kb)
+                    color: root.theme.textSecondary
+                    font.pixelSize: 10
+                    font.family: root.font
+                  }
+                }
+              }
+            }
+
+            BarButton {
+              theme: root.theme
+              text: "󰄪 Abrir btop"
+              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(["kitty", "-1", "fish", "-c", "btop"]); }
             }
           }
 
