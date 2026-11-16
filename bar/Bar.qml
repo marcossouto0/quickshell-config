@@ -698,7 +698,19 @@ Scope {
                 }
               }
 
-              // @QUICK_ITEMS@
+              // Game mode (click: toggle)
+              QuickButton {
+                id: gameBtn
+                theme: root.theme
+                icon: "󰊗"
+                iconColor: GameMode.enabled ? root.theme.accentGreen : root.theme.textSecondary
+                active: GameMode.enabled
+                opacity: GameMode.busy ? 0.5 : 1
+                Accessible.role: Accessible.Button
+                Accessible.name: GameMode.enabled ? "Modo jogo ligado" : "Modo jogo desligado"
+                onClicked: GameMode.toggle()
+              }
+
 
               // Notifications (left: history, right: Não perturbe)
               QuickButton {
