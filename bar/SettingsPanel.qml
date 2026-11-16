@@ -122,29 +122,6 @@ Column {
       current: BarSettings.floating
       onPicked: (v) => BarSettings.floating = v
     }
-    // gaps da barra flutuante (só aparecem com "Flutuante")
-    SSlider {
-      visible: BarSettings.floating
-      width: parent.width
-      theme: sp.theme
-      font: sp.font
-      label: BarSettings.atBottom ? "Distância da base da tela" : "Distância do topo da tela"
-      from: 0; to: 40; step: 1
-      value: BarSettings.floatEdgeGap
-      valueText: BarSettings.floatEdgeGap + " px"
-      onMoved: (v) => BarSettings.floatEdgeGap = v
-    }
-    SSlider {
-      visible: BarSettings.floating
-      width: parent.width
-      theme: sp.theme
-      font: sp.font
-      label: "Distância das laterais"
-      from: 0; to: 400; step: 2
-      value: BarSettings.floatSideGap
-      valueText: BarSettings.floatSideGap + " px"
-      onMoved: (v) => BarSettings.floatSideGap = v
-    }
     SSlider {
       width: parent.width
       theme: sp.theme
@@ -169,22 +146,57 @@ Column {
       width: parent.width
       theme: sp.theme
       font: sp.font
-      label: "Arredondamento" + (BarSettings.floating ? "" : " (só flutuante)")
-      enabled2: BarSettings.floating
-      from: 0; to: 24; step: 1
-      value: BarSettings.rounding
-      valueText: BarSettings.rounding + " px"
-      onMoved: (v) => BarSettings.rounding = v
-    }
-    SSlider {
-      width: parent.width
-      theme: sp.theme
-      font: sp.font
       label: "Tamanho da fonte e ícones"
       from: 0.8; to: 1.3; step: 0.05
       value: BarSettings.fontScale
       valueText: Math.round(BarSettings.fontScale * 100) + "%"
       onMoved: (v) => BarSettings.fontScale = v
+    }
+
+    // ---------- Modo flutuante (só aparece com "Flutuante") ----------
+    Column {
+      visible: BarSettings.floating
+      width: parent.width
+      spacing: 8
+      topPadding: 4
+      Rectangle { width: parent.width; height: 1; color: sp.theme.bgBorder }
+      Text {
+        text: "󰖲  Modo flutuante"
+        color: sp.theme.textPrimary
+        font.pixelSize: 12
+        font.bold: true
+        font.family: sp.font
+      }
+      SSlider {
+        width: parent.width
+        theme: sp.theme
+        font: sp.font
+        label: "Arredondamento"
+        from: 0; to: 24; step: 1
+        value: BarSettings.rounding
+        valueText: BarSettings.rounding + " px"
+        onMoved: (v) => BarSettings.rounding = v
+      }
+      SSlider {
+        width: parent.width
+        theme: sp.theme
+        font: sp.font
+        label: BarSettings.atBottom ? "Distância da base da tela" : "Distância do topo da tela"
+        from: 0; to: 40; step: 1
+        value: BarSettings.floatEdgeGap
+        valueText: BarSettings.floatEdgeGap + " px"
+        onMoved: (v) => BarSettings.floatEdgeGap = v
+      }
+      SSlider {
+        width: parent.width
+        theme: sp.theme
+        font: sp.font
+        label: "Distância das laterais"
+        from: 0; to: 400; step: 2
+        value: BarSettings.floatSideGap
+        valueText: BarSettings.floatSideGap + " px"
+        onMoved: (v) => BarSettings.floatSideGap = v
+      }
     }
   }
 
