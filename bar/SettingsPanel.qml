@@ -120,6 +120,29 @@ Column {
       current: BarSettings.floating
       onPicked: (v) => BarSettings.floating = v
     }
+    // gaps da barra flutuante (só aparecem com "Flutuante")
+    SSlider {
+      visible: BarSettings.floating
+      width: parent.width
+      theme: sp.theme
+      font: sp.font
+      label: BarSettings.atBottom ? "Distância da base da tela" : "Distância do topo da tela"
+      from: 0; to: 40; step: 1
+      value: BarSettings.floatEdgeGap
+      valueText: BarSettings.floatEdgeGap + " px"
+      onMoved: (v) => BarSettings.floatEdgeGap = v
+    }
+    SSlider {
+      visible: BarSettings.floating
+      width: parent.width
+      theme: sp.theme
+      font: sp.font
+      label: "Distância das laterais"
+      from: 0; to: 400; step: 2
+      value: BarSettings.floatSideGap
+      valueText: BarSettings.floatSideGap + " px"
+      onMoved: (v) => BarSettings.floatSideGap = v
+    }
     SSlider {
       width: parent.width
       theme: sp.theme

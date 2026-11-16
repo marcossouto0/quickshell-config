@@ -31,7 +31,7 @@ Onde ficam as coisas que você costuma querer mudar:
 |------------------------------------------------|-------------------------------------------------------|
 | cores                                          | `theme-switcher/themes.json` (ou escolha outro tema)  |
 | fontes, intervalos de atualização, comandos    | `bar/Config.qml`                                      |
-| módulos visíveis, altura, opacidade, relógio, Pomodoro | menu ⚙ da barra → salvo em `bar-settings.json`|
+| módulos visíveis, altura, opacidade, gaps da barra flutuante (`floatEdgeGap`, `floatSideGap`), relógio, Pomodoro | menu ⚙ da barra → salvo em `bar-settings.json`|
 | valores padrão do menu ⚙                       | `bar/BarSettings.qml` (`defaults` e `JsonAdapter`)    |
 
 ## Mapa de arquivos

@@ -40,6 +40,8 @@ Singleton {
   property alias opacity: adapter.opacity
   property alias barHeight: adapter.barHeight
   property alias rounding: adapter.rounding
+  property alias floatEdgeGap: adapter.floatEdgeGap   // flutuante: distância da borda da tela (topo ou base)
+  property alias floatSideGap: adapter.floatSideGap   // flutuante: distância das laterais
   property alias fontScale: adapter.fontScale
   property alias clock24h: adapter.clock24h
   property alias clockSeconds: adapter.clockSeconds
@@ -52,8 +54,9 @@ Singleton {
   // derived sizes
   readonly property int pillHeight: Math.round(24 * fontScale)
   readonly property int innerHeight: Math.max(barHeight, pillHeight + 6)
-  readonly property int edgeGap: floating ? 6 : 0
-  readonly property int sideGap: floating ? 8 : 0
+  // os popups usam a altura da janela da barra (windowHeight), então acompanham esses gaps
+  readonly property int edgeGap: floating ? floatEdgeGap : 0
+  readonly property int sideGap: floating ? floatSideGap : 0
   readonly property int windowHeight: innerHeight + edgeGap
   readonly property int radius: floating ? rounding : 0
   readonly property bool atBottom: position === "bottom"
@@ -86,6 +89,8 @@ Singleton {
     opacity: 0.85,
     barHeight: 34,
     rounding: 14,
+    floatEdgeGap: 6,
+    floatSideGap: 8,
     fontScale: 1.0,
     clock24h: true,
     clockSeconds: false,
@@ -146,6 +151,8 @@ Singleton {
       property real opacity: 0.85
       property int barHeight: 34
       property int rounding: 14
+      property int floatEdgeGap: 6
+      property int floatSideGap: 8
       property real fontScale: 1.0
       property bool clock24h: true
       property bool clockSeconds: false
