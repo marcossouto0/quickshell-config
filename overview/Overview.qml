@@ -17,8 +17,10 @@ import "../bar"
 //    Esc/Enter/setas/1-5 e SOLTAR O ALT (confirma a janela selecionada).
 //    O Hyprland não dispara bind de "soltar Alt" depois de um combo, por isso
 //    isso precisa ser feito aqui.
-//  - Arrastar: o estado do arraste fica aqui (compartilhado entre os monitores),
-//    então dá pra soltar a janela num workspace do outro monitor.
+//  - A visão geral aparece SÓ no monitor focado na hora de abrir. Os workspaces do
+//    outro monitor aparecem numa faixa pequena embaixo; arrastar pra lá = mandar a janela
+//    pro outro monitor (tudo na mesma superfície, o Wayland não corta o arraste).
+//    M troca quem fica grande/pequeno (`swapped`). Shift+1..0 manda a selecionada pro ws N.
 //    Zonas ao soltar sobre outra janela: centro = trocar de lugar;
 //    esquerda/direita/cima/baixo = colocar a janela desse lado (dwindle "preselect").
 //    Em área vazia do workspace = só mover. Janela flutuante = vai pro ponto solto.
@@ -44,36 +46,23 @@ Scope {
   readonly property string dragAddr: dragClient ? dragClient.address : ""
   property real dragGX: 0              // posição do cursor em coordenadas globais
   property real dragGY: 0
-  property bool dragPending: false     // o arraste saiu do monitor de origem e o Wayland cancelou: clique pra soltar
   property var dropTarget: null        // { screen, wsId, targetAddr, zone, rect } calculado por OverviewScreen.hitTest
   property var screens: []             // OverviewScreen registrados
 
   function registerScreen(s) { screens = screens.concat([s]); }
   function unregisterScreen(s) { screens = screens.filter(x => x !== s); }
 
-  property var dragOrigin: null        // OverviewScreen onde o arraste começou
-  property bool finishPending: false   // soltou fora do monitor de origem: espera a posição real do cursor
+  property bool swapped: false         // true = o outro monitor aparece grande (tecla M)
+  property string openMonName: ""      // monitor onde a visão geral foi aberta (fixo enquanto aberta)
 
-  function startDrag(c, gx, gy, origin) { dragClient = c; dragOrigin = origin || null; dragPending = false; updateDrag(gx, gy); }
+  function startDrag(c, gx, gy) { dragClient = c; updateDrag(gx, gy); }
   function updateDrag(gx, gy) {
     dragGX = gx; dragGY = gy;
     let t = null;
     for (const s of screens) { t = s.hitTest(gx, gy); if (t) break; }
     dropTarget = t;
   }
-  function cancelDrag() { dragClient = null; dragOrigin = null; dropTarget = null; dragPending = false; finishPending = false; }
-  // Soltou o botão. No mesmo monitor a posição do evento é confiável; se o cursor
-  // saiu do monitor de origem, pergunta a posição real ao Hyprland (`hyprctl cursorpos`).
-  function releaseDrag(gx, gy) {
-    if (!dragClient) return;
-    const o = dragOrigin;
-    const inside = o && gx >= o.screenData.x && gx < o.screenData.x + o.screenData.width
-                     && gy >= o.screenData.y && gy < o.screenData.y + o.screenData.height;
-    if (inside && dropTarget && dropTarget.screen === o) { finishDrag(gx, gy); return; }
-    finishPending = true;
-    cursorProc.running = true;
-    finishFallback.restart();
-  }
+  function cancelDrag() { dragClient = null; dropTarget = null; }
   function finishDrag(gx, gy) {
     if (!dragClient) return;
     updateDrag(gx, gy);
@@ -134,9 +123,13 @@ Scope {
     if (order.length === 0) return;
     sel = (sel + d + order.length) % order.length;
   }
-  function show(action) { pendingAction = action; clientsProc.running = true; }
+  function show(action) {
+    pendingAction = action;
+    openMonName = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
+    clientsProc.running = true;
+  }
   function close() {
-    open = false; altMode = false; cancelDrag();
+    open = false; altMode = false; swapped = false; cancelDrag();
     if (submapActive) { submapActive = false; dispatch('hl.dsp.submap("reset")'); }
   }
   function commit() {
@@ -179,31 +172,6 @@ Scope {
       }
     }
   }
-  // Posição global do cursor durante o arraste, direto do Hyprland. Necessário porque
-  // cada monitor é uma superfície separada: ao cruzar pro outro monitor os eventos
-  // de mouse podem parar de chegar (ou chegar com coordenadas erradas) na origem.
-  Process {
-    id: cursorProc
-    command: ["hyprctl", "cursorpos", "-j"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        let p = null;
-        try { p = JSON.parse(text); } catch (e) {}
-        if (!p || !root.dragClient) return;
-        if (root.finishPending) { finishFallback.stop(); root.finishDrag(p.x, p.y); }
-        else root.updateDrag(p.x, p.y);
-      }
-    }
-  }
-  Timer {
-    interval: 40
-    repeat: true
-    running: root.dragClient !== null && !root.finishPending
-    onTriggered: if (!cursorProc.running) cursorProc.running = true
-  }
-  // se o hyprctl não responder, solta onde o cursor foi visto por último
-  Timer { id: finishFallback; interval: 400; onTriggered: if (root.finishPending) root.finishDrag(root.dragGX, root.dragGY) }
-
   // depois de mover janelas, relê a lista (dwindle leva um instante pra reorganizar)
   Timer { id: refreshTimer; interval: 250; onTriggered: clientsProc.running = true }
 
@@ -215,8 +183,9 @@ Scope {
       required property var modelData
       screen: modelData
       readonly property var hmon: Hyprland.monitorFor(modelData)
-      readonly property bool isFocused: hmon !== null && root.focusedMonitorId() === hmon.id
-      visible: root.open
+      // só o monitor onde abriu (o foco do Hyprland pode mudar com o mouse; isso não)
+      readonly property bool isFocused: hmon !== null && hmon.name === root.openMonName
+      visible: root.open && isFocused
       color: "transparent"
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
@@ -228,7 +197,7 @@ Scope {
       Loader {
         id: loader
         anchors.fill: parent
-        active: root.open
+        active: root.open && win.isFocused
         focus: true                      // sem isso o item carregado nunca recebe teclas
         onLoaded: item.forceActiveFocus()
         sourceComponent: OverviewScreen {

@@ -50,7 +50,7 @@ Onde ficam as coisas que você costuma querer mudar:
 | `bar/Time.qml` | Hora/data em português |
 | `bar/Pomodoro.qml`, `GameMode.qml`, `KeyboardLayout.qml` | Serviços do Pomodoro, modo jogo e layout de teclado |
 | `osd/OSD.qml`, `osd/LayoutOSD.qml` | OSD de volume/brilho e de layout de teclado |
-| `overview/Overview.qml`, `OverviewScreen.qml` | Visão geral (estado/IPC e o desenho por monitor) |
+| `overview/Overview.qml`, `OverviewScreen.qml`, `WsTile.qml` | Visão geral (estado/IPC, a tela da visão geral e um workspace desenhado) |
 | `notifications/*` | Notificações e histórico (`NotificationService.qml`) |
 | `theme-switcher/Theme.qml` | Tema atual; aplica cores no Hyprland, kitty e GTK |
 
@@ -120,16 +120,22 @@ O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tem
 ## Visão geral (Alt+Tab)
 
 - `overview/Overview.qml` guarda o estado (aberta, seleção, arraste) e faz as chamadas ao Hyprland;
-  `overview/OverviewScreen.qml` desenha cada monitor e calcula onde a janela arrastada vai cair (`hitTest`).
+  `overview/OverviewScreen.qml` desenha a tela e calcula onde a janela arrastada vai cair (`hitTest`);
+  `overview/WsTile.qml` é um workspace (grande ou pequeno) com as miniaturas e a caixa verde.
+- Abre **só no monitor focado**: em cima, os 5 workspaces dele (grandes); embaixo, uma faixa pequena
+  com os 5 do outro monitor (ex.: "TRO 6–10"). **M** troca quem fica grande/pequeno.
+  Arrastar pro outro monitor = soltar na faixa — tudo numa superfície só (antes cada monitor era
+  uma camada separada e o Wayland cortava o arraste ao cruzar a tela).
+- **Shift+1..0** manda a janela selecionada pro workspace 1..10 (0 = 10; usa o scancode, então
+  funciona em ABNT2 e US). **1–5** vai pro workspace do monitor grande.
 - Teclado: o Alt+Tab do `binds.lua` entra no submap `overview` do Hyprland (Alt+Tab, Alt+Shift+Tab,
   Esc e Enter funcionam lá mesmo sem o Quickshell). Soltar o Alt é detectado pelo QML
   (`Keys.onReleased`), porque o Hyprland não dispara bind de soltar tecla depois de um combo.
   Ao fechar, o Quickshell faz `hl.dsp.submap("reset")`. Se ficar preso: `hyprctl dispatch 'hl.dsp.submap("reset")'`.
-- Arrastar (vale entre monitores): centro de outra janela = trocar de lugar (`hl.dsp.window.swap`);
+- Arrastar: centro de outra janela = trocar de lugar (`hl.dsp.window.swap`);
   bordas = colocar daquele lado (foca o alvo, `hl.dsp.layout("preselect l|r|u|d")` e move a janela —
   se for do mesmo workspace, ela passa um instante pelo `special:qsoverview`); área vazia = só mover;
   janela flutuante = vai pro ponto solto (`move({ x, y, relative = false })`, coordenadas globais).
-- Se o Hyprland cancelar o arraste ao passar pro outro monitor, a janela fica "na mão": clique onde quer soltar.
 
 ## Comandos IPC
 
