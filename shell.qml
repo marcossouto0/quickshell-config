@@ -23,6 +23,7 @@ Scope {
   NotificationPopup { theme: ts.theme }
   WallpaperManager { theme: ts.theme }
   OSD { theme: ts.theme }
+  LayoutOSD { theme: ts.theme }
   MonitorManager { theme: ts.theme }
   CaffeineToggle { theme: ts.theme }
 }

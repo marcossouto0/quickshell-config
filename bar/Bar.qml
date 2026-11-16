@@ -757,6 +757,18 @@ Scope {
                 }
               }
 
+              // Keyboard layout (left: next layout). Shows "BR" / "US".
+              QuickButton {
+                id: layoutBtn
+                theme: root.theme
+                visible: BarSettings.showLayout && KeyboardLayout.shortName !== ""
+                icon: ""
+                label: KeyboardLayout.shortName
+                Accessible.role: Accessible.Button
+                Accessible.name: "Layout do teclado: " + KeyboardLayout.name
+                onClicked: KeyboardLayout.next()
+              }
+
               // Bar settings (always visible so the menu can't be lost)
               QuickButton {
                 id: settingsBtn
