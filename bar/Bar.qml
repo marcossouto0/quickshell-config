@@ -28,7 +28,7 @@ Scope {
   IpcHandler {
     target: "bar"
     function toggle(): void { root.barVisible = !root.barVisible; }
-    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram)
+    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram|gpu)
     function popup(name: string): void { root.popupRequested(name); }
   }
 
@@ -513,6 +513,33 @@ Scope {
               }
             }
 
+            // GPU (click: details)
+            Pill {
+              id: gpuPill
+              theme: root.theme
+              hPadding: 6
+              visible: SystemInfo.gpuAvailable
+              active: barWin.openPopup === "gpu"
+              onClicked: barWin.togglePopup("gpu")
+              Accessible.role: Accessible.Button
+              Accessible.name: "GPU: " + SystemInfo.gpuBusy + "%"
+
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "󰢮"
+                color: root.theme.accentPrimary
+                font.pixelSize: 14
+                font.family: "JetBrainsMono Nerd Font Propo"
+              }
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: SystemInfo.gpuBusy + "%"
+                color: root.theme.textPrimary
+                font.pixelSize: 11
+                font.family: root.font
+              }
+            }
+
             // Disk (/)
             Pill {
               theme: root.theme
@@ -565,6 +592,8 @@ Scope {
               }
               Text {
                 anchors.verticalCenter: parent.verticalCenter
+                // compact: only show the name for Wi-Fi (details are in the popup)
+                visible: SystemInfo.networkType === "wifi"
                 text: SystemInfo.networkInfo
                 color: root.theme.textPrimary
                 font.pixelSize: 11
@@ -678,7 +707,7 @@ Scope {
       PanelWindow {
         id: popupLayer
         screen: barWin.modelData
-        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible
+        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -1657,6 +1686,103 @@ Scope {
               }
             }
 
+            BarButton {
+              theme: root.theme
+              text: "󰄪 Abrir btop"
+              onClicked: { barWin.openPopup = ""; Quickshell.execDetached(["kitty", "-1", "fish", "-c", "btop"]); }
+            }
+          }
+
+          // ---- GPU ----
+          BarPopup {
+            id: gpuPopup
+            theme: root.theme
+            anchorItem: gpuPill
+            barWindow: barWin
+            popupWidth: 300
+            open: barWin.openPopup === "gpu"
+            onCloseRequested: barWin.openPopup = ""
+            onOpenChanged: SystemInfo.gpuDetailRefs = Math.max(0, SystemInfo.gpuDetailRefs + (open ? 1 : -1))
+
+            Item {
+              width: parent.width
+              height: 22
+              Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: "󰢮"
+                  color: root.theme.accentPrimary
+                  font.pixelSize: 16
+                  font.family: "JetBrainsMono Nerd Font Propo"
+                }
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: "Placa de vídeo"
+                  color: root.theme.accentPrimary
+                  font.pixelSize: 12
+                  font.family: root.font
+                  font.bold: true
+                }
+              }
+              Text {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: SystemInfo.gpuBusy + "%"
+                color: root.theme.textPrimary
+                font.pixelSize: 16
+                font.family: root.font
+                font.bold: true
+              }
+            }
+            Text {
+              width: parent.width
+              text: "AMD Radeon Vega (integrada, Renoir)"
+              color: root.theme.textSecondary
+              font.pixelSize: 10
+              font.family: root.font
+            }
+            HistoryGraph {
+              width: parent.width
+              theme: root.theme
+              lineColor: root.theme.accentPrimary
+              values: SystemInfo.gpuHistory
+              capacity: SystemInfo.historyLength
+            }
+            Text {
+              width: parent.width
+              text: "últimos 60 s"
+              horizontalAlignment: Text.AlignRight
+              color: root.theme.textMuted
+              font.pixelSize: 9
+              font.family: root.font
+              topPadding: -6
+            }
+            Column {
+              width: parent.width
+              spacing: 2
+              InfoRow {
+                theme: root.theme; label: "VRAM"
+                value: SystemInfo.vramTotal > 0 ? Math.round(SystemInfo.vramUsed / 1048576) + " / " + Math.round(SystemInfo.vramTotal / 1048576) + " MiB" : "…"
+                valueColor: SystemInfo.vramTotal > 0 && SystemInfo.vramUsed / SystemInfo.vramTotal > 0.9 ? root.theme.accentOrange : root.theme.textPrimary
+              }
+              InfoRow {
+                theme: root.theme; label: "Memória compartilhada (GTT)"
+                value: SystemInfo.gttTotal > 0 ? (SystemInfo.gttUsed / 1073741824).toFixed(2) + " / " + (SystemInfo.gttTotal / 1073741824).toFixed(1) + " GiB" : "…"
+              }
+              InfoRow { theme: root.theme; label: "Clock"; value: SystemInfo.gpuClock || "…" }
+              InfoRow { theme: root.theme; label: "Temperatura"; value: SystemInfo.gpuTemp || "…" }
+              InfoRow { theme: root.theme; label: "Consumo (APU)"; value: SystemInfo.gpuPower || "…"; visible: SystemInfo.gpuPower !== "" }
+            }
+            Text {
+              width: parent.width
+              wrapMode: Text.WordWrap
+              text: "A GPU integrada usa a RAM do sistema: os 512 MiB de VRAM são reservados, o resto vem da memória compartilhada."
+              color: root.theme.textMuted
+              font.pixelSize: 9
+              font.family: root.font
+            }
             BarButton {
               theme: root.theme
               text: "󰄪 Abrir btop"

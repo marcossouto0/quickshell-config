@@ -428,4 +428,75 @@ Singleton {
       if (root.memDetail && !topMemProc.running) topMemProc.running = true;
     }
   }
+
+  // ---------- GPU (amdgpu sysfs) ----------
+  property bool gpuAvailable: false
+  property string gpuDir: ""
+  property string gpuHwmon: ""
+  property real gpuBusy: 0
+  property var gpuHistory: []
+  property int gpuDetailRefs: 0
+  readonly property bool gpuDetail: gpuDetailRefs > 0
+  property real vramUsed: 0
+  property real vramTotal: 0
+  property real gttUsed: 0
+  property real gttTotal: 0
+  property string gpuTemp: ""
+  property string gpuClock: ""
+  property string gpuPower: ""
+
+  Process {
+    id: gpuDiscovery
+    running: true
+    command: ["sh", "-c", "for f in /sys/class/drm/card*/device/gpu_busy_percent; do [ -r \"$f\" ] || continue; d=${f%/gpu_busy_percent}; echo \"$d\"; ls -d \"$d\"/hwmon/hwmon* 2>/dev/null | head -1; exit 0; done"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const l = text.trim().split("\n");
+        if (!l[0]) return;
+        root.gpuDir = l[0];
+        root.gpuHwmon = l[1] || "";
+        root.gpuAvailable = true;
+      }
+    }
+  }
+
+  FileView {
+    id: gpuBusyFile
+    path: root.gpuDir ? root.gpuDir + "/gpu_busy_percent" : ""
+    onLoaded: {
+      const v = parseInt(text().trim());
+      if (isNaN(v)) return;
+      root.gpuBusy = v;
+      root.gpuHistory = root.pushHistory(root.gpuHistory, v);
+    }
+  }
+
+  // detail files: one process reading them all, only while the GPU popup is open
+  Process {
+    id: gpuDetailProc
+    running: false
+    command: ["sh", "-c", "d=\"$1\"; h=\"$2\"; for f in \"$d/mem_info_vram_used\" \"$d/mem_info_vram_total\" \"$d/mem_info_gtt_used\" \"$d/mem_info_gtt_total\" \"$h/temp1_input\" \"$h/freq1_input\" \"$h/power1_average\" \"$h/power1_input\"; do cat \"$f\" 2>/dev/null || echo; done", "sh", root.gpuDir, root.gpuHwmon]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const v = text.split("\n").map(x => Number(x.trim()) || 0);
+        root.vramUsed = v[0]; root.vramTotal = v[1];
+        root.gttUsed = v[2]; root.gttTotal = v[3];
+        root.gpuTemp = v[4] ? Math.round(v[4] / 1000) + "°C" : "";
+        root.gpuClock = v[5] ? Math.round(v[5] / 1e6) + " MHz" : "";
+        const pw = v[6] || v[7];
+        root.gpuPower = pw ? (pw / 1e6).toFixed(1) + " W" : "";
+      }
+    }
+  }
+
+  Timer {
+    interval: 2000
+    repeat: true
+    running: root.gpuAvailable
+    triggeredOnStart: true
+    onTriggered: {
+      gpuBusyFile.reload();
+      if (root.gpuDetail && !gpuDetailProc.running) gpuDetailProc.running = true;
+    }
+  }
 }
