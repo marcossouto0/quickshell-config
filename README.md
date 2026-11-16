@@ -53,7 +53,10 @@ Onde ficam as coisas que você costuma querer mudar:
 | `osd/OSD.qml`, `osd/LayoutOSD.qml` | OSD de volume/brilho e de layout de teclado |
 | `overview/Overview.qml`, `OverviewScreen.qml`, `WsTile.qml` | Visão geral (estado/IPC, a tela da visão geral e um workspace desenhado) |
 | `controlcenter/ControlCenter.qml`, `CCTile.qml`, `Wifi.qml`, `bar/CCState.qml` | Central de controle (painel, botão grande, Wi-Fi via nmcli, estado aberta/fechada) |
-| `notifications/*` | Notificações e histórico (`NotificationService.qml`) |
+| `notifications/NotificationService.qml` | Servidor de notificações, histórico (agrupado em `groups`), Não perturbe, `relTime` |
+| `notifications/NotificationData.qml` | Uma notificação ativa: ações, tempo restante (pausa com o mouse), `activate()` |
+| `notifications/NotificationPopup.qml`, `NotificationCard.qml` | Cartões na tela (posição, monitores, limite "+N") e o desenho de um cartão |
+| `notifications/NotificationHistory.qml` | Histórico agrupado por app (usado no sino da barra e na central) |
 | `theme-switcher/Theme.qml` | Tema atual; aplica cores no Hyprland, kitty e GTK |
 
 Todo `.qml` começa com um comentário `[cabeçalho]` dizendo o que faz, do que depende e onde é usado.
@@ -152,6 +155,20 @@ O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tem
 - Menu ⚙ → Módulos: "Central de controle" liga/desliga; "Ocultar o que está na central" tira da barra
   volume, rede, microfone e modo jogo (`BarSettings.ccHides`).
 
+## Notificações
+
+- Cartão: ícone e nome do app, tempo relativo, título, texto com markup (`<b>`, `<i>`, links; "mostrar mais"
+  quando é longo), imagem do app, botões de ação, X e barrinha de tempo (pausa com o mouse em cima).
+  Clique = ação padrão do app (ou fecha); botão direito = fecha. Crítica: borda vermelha e fica até fechar
+  (aparece até no Não perturbe).
+- Menu ⚙ → **Notif.**: posição (↖ ↑ ↗ ↙ ↘), todos os monitores ou só o focado, tempo na tela (quando o app
+  não define), máximo na tela (o resto vira "+N"), som (`pw-play`, arquivos em `bar/Config.qml`), Não perturbe
+  e um botão de teste. Tudo em `bar-settings.json` (`notif*`).
+- Histórico (sino da barra e central de controle): agrupado por app, clique no nome abre/fecha o grupo,
+  X por notificação e por grupo, "Limpar tudo". Fica só na memória (some ao recarregar o Quickshell).
+- Testar: `notify-send -a Teste -A ok=Legal -A default=Abrir "Título" "Texto <b>negrito</b>"`,
+  `notify-send -u critical "Crítica" "fica até fechar"`, `notify-send --hint=string:image-path:/caminho.png "Com imagem" "..."`.
+
 ## Comandos IPC
 
 Liste todos com `quickshell ipc show`.
@@ -167,7 +184,7 @@ Liste todos com `quickshell ipc show`.
 | `quickshell ipc call overview drop <endereço> <ws> <zona> <alvo>` | Arruma uma janela como no arraste (zona: ws, swap, left, right, top, bottom) |
 | `quickshell ipc call pomodoro toggle \| reset \| skip` | Pomodoro |
 | `quickshell ipc call gamemode toggle \| on \| off` | Modo jogo |
-| `quickshell ipc call notifications dismiss_all \| dnd_toggle` | Notificações |
+| `quickshell ipc call notifications dismiss_all \| dnd_toggle \| history` | Notificações (history abre o histórico do sino) |
 | `quickshell ipc call theme toggle \| wallpaper <imagem>` | Tema |
 | `quickshell ipc call launcher toggle` | Lançador |
 | `quickshell ipc call wallpaper toggle` | Papel de parede |

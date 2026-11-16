@@ -1,8 +1,9 @@
-// [cabeçalho] SettingsPanel.qml — Conteúdo do menu ⚙ “Personalizar barra” (abas Módulos/Aparência/Relógio/Pomodoro/Tema).
+// [cabeçalho] SettingsPanel.qml — Conteúdo do menu ⚙ “Personalizar barra” (abas Módulos/Aparência/Relógio/Pomodoro/Notificações/Tema).
 // Cada controle grava direto em BarSettings. Usado em: Bar.qml (settingsPopup).
 
 import Quickshell
 import QtQuick
+import "../notifications"
 
 // Content of the bar settings popup. Every control writes straight into
 // BarSettings (persisted + applied live).
@@ -45,6 +46,7 @@ Column {
       { value: "look", label: "Aparência" },
       { value: "clock", label: "Relógio" },
       { value: "pomo", label: "Pomodoro" },
+      { value: "notif", label: "Notif." },
       { value: "theme", label: "Tema" }
     ]
     current: sp.tab
@@ -298,6 +300,80 @@ Column {
       color: sp.theme.textMuted
       font.pixelSize: 10
       font.family: sp.font
+    }
+  }
+
+  // ---------- Notificações ----------
+  Column {
+    visible: sp.tab === "notif"
+    width: parent.width
+    spacing: 8
+
+    Text { text: "Posição na tela"; color: sp.theme.textSecondary; font.pixelSize: 11; font.family: sp.font }
+    SSegment {
+      width: parent.width
+      theme: sp.theme
+      font: sp.font
+      options: [{ value: "top-left", label: "↖" }, { value: "top-center", label: "↑" }, { value: "top-right", label: "↗" },
+                { value: "bottom-left", label: "↙" }, { value: "bottom-right", label: "↘" }]
+      current: BarSettings.notifPosition
+      onPicked: (v) => BarSettings.notifPosition = v
+    }
+    Text { text: "Em quais monitores"; color: sp.theme.textSecondary; font.pixelSize: 11; font.family: sp.font }
+    SSegment {
+      width: parent.width
+      theme: sp.theme
+      font: sp.font
+      options: [{ value: true, label: "Todos" }, { value: false, label: "Só no focado" }]
+      current: BarSettings.notifAllMonitors
+      onPicked: (v) => BarSettings.notifAllMonitors = v
+    }
+    SStepper {
+      width: parent.width; theme: sp.theme; font: sp.font
+      label: "Tempo na tela"; suffix: " s"; from: 2; to: 30
+      value: BarSettings.notifTimeout
+      onChanged2: (v) => BarSettings.notifTimeout = v
+    }
+    SStepper {
+      width: parent.width; theme: sp.theme; font: sp.font
+      label: "Máximo na tela"; suffix: ""; from: 1; to: 8
+      value: BarSettings.notifMaxVisible
+      onChanged2: (v) => BarSettings.notifMaxVisible = v
+    }
+    SToggle {
+      width: parent.width
+      theme: sp.theme
+      font: sp.font
+      icon: "󰂞"
+      iconColor: sp.theme.accentOrange
+      label: "Som ao chegar"
+      checked: BarSettings.notifSound
+      onToggled: (v) => BarSettings.notifSound = v
+    }
+    SToggle {
+      width: parent.width
+      theme: sp.theme
+      font: sp.font
+      icon: "󰂛"
+      iconColor: sp.theme.accentRed
+      label: "Não perturbe (só as críticas aparecem)"
+      checked: NotificationService.doNotDisturb
+      onToggled: (v) => NotificationService.doNotDisturb = v
+    }
+    Text {
+      width: parent.width
+      wrapMode: Text.WordWrap
+      text: "O tempo vale quando o app não define o dele. Críticas ficam até você fechar. Mouse em cima pausa o tempo."
+      color: sp.theme.textMuted
+      font.pixelSize: 10
+      font.family: sp.font
+    }
+    BarButton {
+      theme: sp.theme
+      font: sp.font
+      text: "󰂚 Enviar notificação de teste"
+      onClicked: Quickshell.execDetached(["notify-send", "-a", "Quickshell", "-i", "preferences-desktop-notification",
+                                          "-A", "ok=Legal", "Notificação de teste", "É assim que as notificações vão aparecer."])
     }
   }
 

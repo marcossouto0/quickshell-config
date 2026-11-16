@@ -331,6 +331,14 @@ Scope {
                 }
               }
 
+              // ---------- notificações (mesmo componente do popup do sino) ----------
+              NotificationHistory {
+                width: parent.width
+                theme: root.theme
+                font: root.font
+                maxHeight: 260
+              }
+
               // ---------- Wi-Fi ----------
               Column {
                 visible: wifi.hardware && wifi.enabled

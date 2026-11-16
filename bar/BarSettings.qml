@@ -35,6 +35,12 @@ Singleton {
   property alias showLayout: adapter.showLayout
   property alias layoutOsd: adapter.layoutOsd
   property alias overviewLive: adapter.overviewLive
+  // notificações (aba "Notificações" do menu ⚙)
+  property alias notifPosition: adapter.notifPosition     // top-right | top-center | top-left | bottom-right | bottom-left
+  property alias notifTimeout: adapter.notifTimeout       // segundos (quando o app não define)
+  property alias notifMaxVisible: adapter.notifMaxVisible // quantas na tela; o resto vira "+N"
+  property alias notifAllMonitors: adapter.notifAllMonitors // false = só no monitor focado
+  property alias notifSound: adapter.notifSound
   property alias controlCenter: adapter.controlCenter     // central de controle (botão  + SUPER+N)
   property alias ccHideCovered: adapter.ccHideCovered     // esconder da barra o que já está na central
   property alias position: adapter.position
@@ -89,6 +95,11 @@ Singleton {
     layoutOsd: true,
     overviewLive: true,
     controlCenter: true,
+    notifPosition: "top-right",
+    notifTimeout: 5,
+    notifMaxVisible: 4,
+    notifAllMonitors: true,
+    notifSound: false,
     ccHideCovered: false,
     position: "top",
     floating: true,
@@ -153,6 +164,11 @@ Singleton {
       property bool layoutOsd: true
       property bool overviewLive: true
       property bool controlCenter: true
+      property string notifPosition: "top-right"
+      property int notifTimeout: 5
+      property int notifMaxVisible: 4
+      property bool notifAllMonitors: true
+      property bool notifSound: false
       property bool ccHideCovered: false
       property string position: "top"
       property bool floating: true

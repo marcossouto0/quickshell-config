@@ -46,6 +46,9 @@ Singleton {
   readonly property var logoutCommand: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown -t \"Encerrando sessão...\" || hyprctl dispatch 'hl.dsp.exit()'"]
   readonly property var rebootCommand: ["systemctl", "reboot"]
   readonly property var poweroffCommand: ["systemctl", "poweroff"]
+  // som das notificações (menu ⚙ → Notificações → Som), tocado com pw-play
+  readonly property string notifSound: "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga"
+  readonly property string notifSoundCritical: "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga"
   readonly property int wifiInterval: 10000        // releitura das redes Wi-Fi (só com a central aberta)
 
   // ---------- arquivos de estado ----------
