@@ -147,7 +147,11 @@ O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tem
 - Abre pelo botão  da barra, por **SUPER+N** (`binds.lua`) ou `quickshell ipc call controlcenter toggle`.
   O estado (aberta e em qual monitor) fica em `bar/CCState.qml`, pra barra e o painel conversarem.
 - Botões grandes: Wi-Fi (sem placa Wi-Fi vira "Rede" e só mostra a cabeada), Bluetooth (`Quickshell.Bluetooth`,
-  precisa do bluetoothd), modo jogo (`GameMode`), Não perturbe (`NotificationService`), microfone (Pipewire), bloquear.
+  precisa do bluetoothd), modo jogo (`GameMode`), Não perturbe (`NotificationService`), microfone (Pipewire) e
+  **Captura** (mesmo comando do SUPER+SHIFT+S, `Config.screenshotCommand`). Bloquear fica nos botões de energia.
+- **Trocar a função do botão "Captura":** em `controlcenter/ControlCenter.qml`, no último `CCTile` da grade, mude
+  `icon`/`label`/`sub` e o `onClicked` (`root.run(<comando>)` fecha a central e roda o comando; ponha o comando
+  em `bar/Config.qml`). Pra um liga/desliga, use `checked:` como nos outros botões.
 - Embaixo: volume/microfone, mini player (MPRIS), redes Wi-Fi (`controlcenter/Wifi.qml`: `nmcli`, só consulta com
   o painel aberto; rede nova com senha abre um campo), dispositivos Bluetooth, tema e energia.
 - Comandos de energia ficam em `bar/Config.qml` (`lockCommand`, `logoutCommand`, `rebootCommand`, `poweroffCommand`).

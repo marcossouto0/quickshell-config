@@ -44,6 +44,9 @@ Singleton {
   readonly property var lockCommand: [Quickshell.env("HOME") + "/.local/share/quickshell-lockscreen/lock.sh"]
   // mesmo comando do SUPER+M (binds.lua): hyprshutdown se existir, senão sai direto
   readonly property var logoutCommand: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown -t \"Encerrando sessão...\" || hyprctl dispatch 'hl.dsp.exit()'"]
+  // botão grande "Captura" da central = mesmo comando do SUPER+SHIFT+S (binds.lua).
+  // O sleep espera o painel terminar de fechar pra ele não sair no print.
+  readonly property var screenshotCommand: ["sh", "-c", "sleep 0.35; quickshell -c HyprQuickFrame -n"]
   readonly property var rebootCommand: ["systemctl", "reboot"]
   readonly property var poweroffCommand: ["systemctl", "poweroff"]
   // som das notificações (menu ⚙ → Notificações → Som), tocado com pw-play

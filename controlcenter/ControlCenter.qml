@@ -206,12 +206,16 @@ Scope {
                   available: ok
                   onClicked: root.source.audio.muted = !root.source.audio.muted
                 }
+                // Botão livre pra atalhos: hoje é "Captura" (mesmo comando do SUPER+SHIFT+S).
+                // Pra trocar a função: mude icon/label/sub e o comando em onClicked — root.run(cmd)
+                // fecha a central e roda `cmd` (lista de argumentos; comandos ficam em bar/Config.qml).
                 CCTile {
                   width: parent.cw; theme: root.theme
-                  icon: "󰌾"
-                  label: "Bloquear"
-                  sub: "Tela de bloqueio"
-                  onClicked: root.run(Config.lockCommand)
+                  icon: "󰹑"
+                  label: "Captura"
+                  sub: "Print de área"
+                  accent: root.theme.accentOrange
+                  onClicked: root.run(Config.screenshotCommand)
                 }
               }
 
