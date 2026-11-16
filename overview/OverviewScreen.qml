@@ -252,16 +252,16 @@ Item {
               onPositionChanged: (m) => {
                 if (!pressed) return;
                 const g = globalOf(m);
-                if (!moved && Math.abs(m.x - start.x) + Math.abs(m.y - start.y) > 8) { moved = true; ov.startDrag(wItem.modelData, g.x, g.y); }
+                if (!moved && Math.abs(m.x - start.x) + Math.abs(m.y - start.y) > 8) { moved = true; ov.startDrag(wItem.modelData, g.x, g.y, scr); }
                 if (moved) ov.updateDrag(g.x, g.y);
               }
               onReleased: (m) => {
-                if (moved) { const g = globalOf(m); ov.finishDrag(g.x, g.y); }
+                if (moved) { const g = globalOf(m); ov.releaseDrag(g.x, g.y); }
                 else { ov.close(); ov.focusWindow(wItem.modelData.address); }
               }
               // o compositor tirou o ponteiro desta superfície (cursor foi pro outro monitor):
               // mantém o arraste e solta com um clique lá
-              onCanceled: if (moved && ov.dragAddr !== "") ov.dragPending = true
+              onCanceled: if (moved && ov.dragAddr !== "" && !ov.finishPending) ov.dragPending = true
             }
           }
         }
@@ -346,12 +346,27 @@ Item {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
     anchors.bottomMargin: 24
-    text: ov.dragPending ? "Clique onde quer soltar a janela · Esc cancela"
+    text: ov.dragPending || (ov.dragAddr !== "" && ov.dragOrigin !== scr) ? "Solte (ou clique) onde quer deixar a janela · botão direito/Esc cancela"
         : ov.dragAddr !== "" ? "Centro de uma janela: trocar · bordas: colocar ao lado · área vazia: mover · funciona no outro monitor também"
         : "Alt+Tab avança · soltar Alt foca · clique foca · arraste pra mover/arrumar · 1-5 workspace · Esc fecha"
     color: ov.dragAddr !== "" ? scr.theme.accentGreen : scr.theme.textMuted
     font.pixelSize: 11
     font.family: scr.font
+  }
+
+  // Durante um arraste vindo do OUTRO monitor: esta camada fica por cima de tudo,
+  // acompanha o cursor e solta a janela no clique/soltar (sem focar janelas por baixo).
+  MouseArea {
+    z: 90
+    anchors.fill: parent
+    visible: ov.dragAddr !== "" && ov.dragOrigin !== scr
+    acceptedButtons: Qt.AllButtons
+    hoverEnabled: true
+    onPositionChanged: (m) => { if (!ov.finishPending) ov.updateDrag(scr.screenData.x + m.x, scr.screenData.y + m.y); }
+    onPressed: (m) => {
+      if (m.button !== Qt.LeftButton) { ov.cancelDrag(); return; }
+      ov.finishDrag(scr.screenData.x + m.x, scr.screenData.y + m.y);
+    }
   }
 
   // "fantasma" da janela arrastada, desenhado no monitor onde o cursor está

@@ -51,14 +51,29 @@ Scope {
   function registerScreen(s) { screens = screens.concat([s]); }
   function unregisterScreen(s) { screens = screens.filter(x => x !== s); }
 
-  function startDrag(c, gx, gy) { dragClient = c; dragPending = false; updateDrag(gx, gy); }
+  property var dragOrigin: null        // OverviewScreen onde o arraste começou
+  property bool finishPending: false   // soltou fora do monitor de origem: espera a posição real do cursor
+
+  function startDrag(c, gx, gy, origin) { dragClient = c; dragOrigin = origin || null; dragPending = false; updateDrag(gx, gy); }
   function updateDrag(gx, gy) {
     dragGX = gx; dragGY = gy;
     let t = null;
     for (const s of screens) { t = s.hitTest(gx, gy); if (t) break; }
     dropTarget = t;
   }
-  function cancelDrag() { dragClient = null; dropTarget = null; dragPending = false; }
+  function cancelDrag() { dragClient = null; dragOrigin = null; dropTarget = null; dragPending = false; finishPending = false; }
+  // Soltou o botão. No mesmo monitor a posição do evento é confiável; se o cursor
+  // saiu do monitor de origem, pergunta a posição real ao Hyprland (`hyprctl cursorpos`).
+  function releaseDrag(gx, gy) {
+    if (!dragClient) return;
+    const o = dragOrigin;
+    const inside = o && gx >= o.screenData.x && gx < o.screenData.x + o.screenData.width
+                     && gy >= o.screenData.y && gy < o.screenData.y + o.screenData.height;
+    if (inside && dropTarget && dropTarget.screen === o) { finishDrag(gx, gy); return; }
+    finishPending = true;
+    cursorProc.running = true;
+    finishFallback.restart();
+  }
   function finishDrag(gx, gy) {
     if (!dragClient) return;
     updateDrag(gx, gy);
@@ -164,6 +179,31 @@ Scope {
       }
     }
   }
+  // Posição global do cursor durante o arraste, direto do Hyprland. Necessário porque
+  // cada monitor é uma superfície separada: ao cruzar pro outro monitor os eventos
+  // de mouse podem parar de chegar (ou chegar com coordenadas erradas) na origem.
+  Process {
+    id: cursorProc
+    command: ["hyprctl", "cursorpos", "-j"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        let p = null;
+        try { p = JSON.parse(text); } catch (e) {}
+        if (!p || !root.dragClient) return;
+        if (root.finishPending) { finishFallback.stop(); root.finishDrag(p.x, p.y); }
+        else root.updateDrag(p.x, p.y);
+      }
+    }
+  }
+  Timer {
+    interval: 40
+    repeat: true
+    running: root.dragClient !== null && !root.finishPending
+    onTriggered: if (!cursorProc.running) cursorProc.running = true
+  }
+  // se o hyprctl não responder, solta onde o cursor foi visto por último
+  Timer { id: finishFallback; interval: 400; onTriggered: if (root.finishPending) root.finishDrag(root.dragGX, root.dragGY) }
+
   // depois de mover janelas, relê a lista (dwindle leva um instante pra reorganizar)
   Timer { id: refreshTimer; interval: 250; onTriggered: clientsProc.running = true }
 

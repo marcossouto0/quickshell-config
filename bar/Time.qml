@@ -28,10 +28,10 @@ Singleton {
 
   // e.g. "14:05", "14:05:09", "2:05 PM"
   readonly property string timeString: Qt.formatDateTime(clock.date || new Date(),
-    (BarSettings.clock24h ? "HH:mm" : "h:mm") + (BarSettings.clockSeconds ? ":ss" : "") + (BarSettings.clock24h ? "" : " AP"))
+    (BarSettings && BarSettings.clock24h === false ? "h:mm" : "HH:mm") + (BarSettings && BarSettings.clockSeconds ? ":ss" : "") + (BarSettings && BarSettings.clock24h === false ? " AP" : ""))
 
   readonly property string dateString: {
-    const d = clock.date || new Date(), f = BarSettings.dateFormat;
+    const d = clock.date || new Date(), f = BarSettings ? BarSettings.dateFormat : "short";
     const dd = String(d.getDate()).padStart(2, "0"), mm = String(d.getMonth() + 1).padStart(2, "0");
     if (f === "none") return "";
     if (f === "numeric") return dd + "/" + mm;
