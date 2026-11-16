@@ -165,7 +165,7 @@ O formato antigo (`hyprctl dispatch workspace 3`) não funciona. Opções em tem
   quando é longo), imagem do app, botões de ação, X e barrinha de tempo (pausa com o mouse em cima).
   Clique = ação padrão do app (ou fecha); botão direito = fecha. Crítica: borda vermelha e fica até fechar
   (aparece até no Não perturbe).
-- Menu ⚙ → **Notif.**: posição (↖ ↑ ↗ ↙ ↘), todos os monitores ou só o focado, tempo na tela (quando o app
+- Menu ⚙ → **Notificações**: posição (↖ ↑ ↗ ↙ ↘), todos os monitores ou só o focado, tempo na tela (quando o app
   não define), máximo na tela (o resto vira "+N"), som (`pw-play`, arquivos em `bar/Config.qml`), Não perturbe
   e um botão de teste. Tudo em `bar-settings.json` (`notif*`).
 - Histórico (sino da barra e central de controle): agrupado por app, clique no nome abre/fecha o grupo,

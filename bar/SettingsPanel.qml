@@ -37,20 +37,41 @@ Column {
     }
   }
 
-  SSegment {
+  // abas: chips com ícone + nome inteiro; quebram em duas linhas quando não cabem
+  Flow {
+    id: tabsFlow
     width: parent.width
-    theme: sp.theme
-    font: sp.font
-    options: [
-      { value: "modules", label: "Módulos" },
-      { value: "look", label: "Aparência" },
-      { value: "clock", label: "Relógio" },
-      { value: "pomo", label: "Pomodoro" },
-      { value: "notif", label: "Notif." },
-      { value: "theme", label: "Tema" }
-    ]
-    current: sp.tab
-    onPicked: (v) => sp.tab = v
+    spacing: 4
+    Repeater {
+      model: [
+        { value: "modules", label: "Módulos", ic: "󰕮" },
+        { value: "look", label: "Aparência", ic: "󰏘" },
+        { value: "clock", label: "Relógio", ic: "\uf017" },
+        { value: "pomo", label: "Pomodoro", ic: "󰔛" },
+        { value: "notif", label: "Notificações", ic: "󰂚" },
+        { value: "theme", label: "Tema", ic: "󰸌" }
+      ]
+      Rectangle {
+        required property var modelData
+        readonly property bool sel: sp.tab === modelData.value
+        width: tabRow.implicitWidth + 16
+        height: 26
+        radius: 8
+        color: sel ? Qt.rgba(sp.theme.accentPrimary.r, sp.theme.accentPrimary.g, sp.theme.accentPrimary.b, 0.28)
+             : tabArea.containsMouse ? sp.theme.bgHover : sp.theme.bgSurface
+        border.width: 1
+        border.color: sel ? Qt.rgba(sp.theme.accentPrimary.r, sp.theme.accentPrimary.g, sp.theme.accentPrimary.b, 0.6) : sp.theme.bgBorder
+        Behavior on color { ColorAnimation { duration: 120 } }
+        Row {
+          id: tabRow
+          anchors.centerIn: parent
+          spacing: 5
+          Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.ic; color: sel ? sp.theme.accentPrimary : sp.theme.textMuted; font.pixelSize: 12; font.family: Config.iconFont }
+          Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.label; color: sel ? sp.theme.textPrimary : sp.theme.textSecondary; font.pixelSize: 11; font.bold: sel; font.family: sp.font }
+        }
+        MouseArea { id: tabArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: sp.tab = modelData.value }
+      }
+    }
   }
 
   // ---------- Módulos ----------
