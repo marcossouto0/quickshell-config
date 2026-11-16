@@ -36,6 +36,10 @@ Scope {
     function close(): void { root.shown = false; }
   }
 
+  // janela criada só quando precisa (e destruída 2s depois de fechar) — libera RAM/GPU
+  LazyHold { id: winHold; when: root.active; delay: 2000 }
+  LazyLoader {
+    active: winHold.active
   PanelWindow {
     id: win
     visible: root.active
@@ -96,6 +100,7 @@ Scope {
         }
       }
     }
+  }
   }
 
   QtObject {

@@ -34,9 +34,18 @@ Scope {
   Variants {
     model: Quickshell.screens
 
+    // janela criada só quando precisa (e destruída 10s depois de fechar) — libera RAM/GPU
+    Scope {
+      id: slot
+      required property var modelData
+      LazyHold { id: winHold; when: (!Hyprland.focusedMonitor || Hyprland.focusedMonitor.name === slot.modelData.name) && root.shown; delay: 10000 }
+      LazyLoader {
+        active: winHold.active
     PanelWindow {
       id: win
-      required property var modelData
+      readonly property var modelData: slot.modelData
+      property bool qsReady: false
+      Component.onCompleted: qsReady = true
       screen: modelData
       // só no monitor focado
       readonly property bool onFocused: !Hyprland.focusedMonitor || Hyprland.focusedMonitor.name === modelData.name
@@ -63,8 +72,8 @@ Scope {
         color: Qt.rgba(root.theme.bgBase.r, root.theme.bgBase.g, root.theme.bgBase.b, 0.94)
         border.width: 1
         border.color: root.theme.bgBorder
-        opacity: root.shown ? 1 : 0
-        scale: root.shown ? 1 : 0.92
+        opacity: root.shown && win.qsReady ? 1 : 0
+        scale: root.shown && win.qsReady ? 1 : 0.92
         Behavior on opacity { NumberAnimation { duration: 140 } }
         Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
@@ -95,6 +104,8 @@ Scope {
             font.family: root.font
           }
         }
+      }
+    }
       }
     }
   }

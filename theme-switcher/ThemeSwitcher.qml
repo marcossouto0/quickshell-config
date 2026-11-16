@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import "../bar" as QsBar
 
 Scope {
     id: root
@@ -23,34 +24,31 @@ Scope {
         }
 
         function toggle(): void {
-            themePanel.visible = !themePanel.visible;
-            if (themePanel.visible) {
-                searchInput.text = "";
-                searchText = "";
-                selectedIndex = 0;
-                for (var i = 0; i < filteredThemes.length; i++) {
-                    if (filteredThemes[i].originalIndex === root.theme.currentIndex) {
-                        selectedIndex = i;
+            root.panelOpen = !root.panelOpen;
+            if (root.panelOpen) {
+                root.searchText = "";
+                root.selectedIndex = 0;
+                for (var i = 0; i < root.filteredThemes.length; i++) {
+                    if (root.filteredThemes[i].originalIndex === root.theme.currentIndex) {
+                        root.selectedIndex = i;
                         break;
                     }
                 }
-                if (root.theme.wallpaperMode) {
-                    paletteView.forceActiveFocus();
-                } else {
-                    themeList.positionViewAtIndex(selectedIndex, ListView.Center);
-                    searchInput.forceActiveFocus();
-                }
+                root.panelShown();   // a janela (se já existir) foca/rola
             } else {
                 root.theme.previewIndex = -1;
             }
         }
     }
 
+    // janela do seletor só existe aberta (LazyLoader) — economiza RAM
+    property bool panelOpen: false
+    signal panelShown()
     property int selectedIndex: 0
     property string searchText: ""
 
     onSelectedIndexChanged: {
-        if (themePanel.visible && !root.theme.wallpaperMode && filteredThemes.length > 0 && selectedIndex >= 0 && selectedIndex < filteredThemes.length) {
+        if (root.panelOpen && !root.theme.wallpaperMode && filteredThemes.length > 0 && selectedIndex >= 0 && selectedIndex < filteredThemes.length) {
             root.theme.previewIndex = filteredThemes[selectedIndex].originalIndex;
         }
     }
@@ -67,9 +65,24 @@ Scope {
         return result;
     }
 
+    // janela criada só quando precisa (e destruída 3s depois de fechar) — libera RAM/GPU
+    QsBar.LazyHold { id: winHold; when: root.panelOpen; delay: 3000 }
+    LazyLoader {
+      active: winHold.active
     PanelWindow {
         id: themePanel
-        visible: false
+        visible: root.panelOpen
+        function focusPanel() {
+            searchInput.text = "";
+            if (root.theme.wallpaperMode) {
+                paletteView.forceActiveFocus();
+            } else {
+                themeList.positionViewAtIndex(root.selectedIndex, ListView.Center);
+                searchInput.forceActiveFocus();
+            }
+        }
+        Component.onCompleted: focusPanel()
+        Connections { target: root; function onPanelShown() { themePanel.focusPanel(); } }
         focusable: true
         color: "transparent"
 
@@ -91,7 +104,7 @@ Scope {
             anchors.fill: parent
             onClicked: {
                 root.theme.previewIndex = -1;
-                themePanel.visible = false;
+                root.panelOpen = false;
             }
 
             Rectangle {
@@ -293,7 +306,7 @@ Scope {
 
                                 Keys.onEscapePressed: {
                                     root.theme.previewIndex = -1;
-                                    themePanel.visible = false;
+                                    root.panelOpen = false;
                                 }
 
                                 Keys.onPressed: event => {
@@ -313,7 +326,7 @@ Scope {
                                         if (root.filteredThemes.length > 0) {
                                             root.theme.previewIndex = -1;
                                             root.theme.setTheme(root.filteredThemes[root.selectedIndex].originalIndex);
-                                            themePanel.visible = false;
+                                            root.panelOpen = false;
                                         }
                                     }
                                 }
@@ -484,7 +497,7 @@ Scope {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 root.theme.previewIndex = -1;
-                                themePanel.visible = false;
+                                root.panelOpen = false;
                                 root.theme.setTheme(delegateRoot.modelData.originalIndex);
                             }
                             onEntered: root.selectedIndex = delegateRoot.index
@@ -517,7 +530,7 @@ Scope {
                     // Holds keyboard focus in wallpaper mode so Escape still closes.
                     Keys.onEscapePressed: {
                         root.theme.previewIndex = -1;
-                        themePanel.visible = false;
+                        root.panelOpen = false;
                     }
 
                     Flow {
@@ -649,5 +662,6 @@ Scope {
                 }
             }
         }
+    }
     }
 }

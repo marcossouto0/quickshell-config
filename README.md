@@ -310,6 +310,20 @@ Em `~/.local/state/quickshell/` (pode apagar qualquer um; volta ao padrão):
 
 Em `~/.config/quickshell/`: `theme.conf` (tema escolhido) e `wallpaper.conf`.
 
+## Memória (RAM)
+- Popups, central, lançador, área de transferência, papel de parede, overlay, OSDs, notificações, visão geral,
+  temas e monitores ficam dentro de `LazyLoader` + `bar/LazyHold.qml`: a janela só é criada ao abrir e é destruída
+  alguns segundos depois de fechar (3–10 s, pra animação e pra reabrir rápido). Janela escondida guardava todos os
+  itens, textos e imagens dela na memória.
+- Sempre na tela (custo fixo): as 2 barras, a dock e o quadradinho do modo cafeína (cada janela ≈ 10–35 MB com o
+  contexto de GPU dela). Desligar a dock em ⚙ → Módulos economiza ≈ 35 MB.
+- Como medir: `grep -E "^(Rss|Pss|Anonymous)" /proc/$(pgrep -nx quickshell)/smaps_rollup`. O RSS do monitor de sistema
+  inclui bibliotecas e fontes compartilhadas (Qt, Mesa/LLVM, KDE, a fonte Maple Mono CN de 20 MB), que não são só do
+  Quickshell; o número que importa é `Anonymous`/`Pss`.
+- Opcionais (não ligados): `//@ pragma Env mesa_glthread=false` no topo do `shell.qml` (≈ −25 MB, sem diferença visível
+  numa barra); `QSG_RENDER_LOOP=basic` no lugar de `threaded` (≈ −70 MB de RSS, mas animações podem engasgar quando
+  algo pesa na thread principal).
+
 ## Recarregar e depurar
 
 - Salvou um `.qml` → recarrega sozinho. Se algo quebrar, a barra some e o erro aparece no log.

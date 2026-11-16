@@ -38,9 +38,16 @@ Scope {
     Variants {
         model: Quickshell.screens
 
+        // janela criada só quando precisa (e destruída 3s depois de fechar) — libera RAM/GPU
+        Scope {
+          id: slot
+          required property var modelData
+          LazyHold { id: winHold; when: (BarSettings.notifAllMonitors || !Hyprland.focusedMonitor || Hyprland.focusedMonitor.name === slot.modelData.name) && NotificationService.notifications.length > 0; delay: 3000 }
+          LazyLoader {
+            active: winHold.active
         PanelWindow {
             id: win
-            required property var modelData
+            readonly property var modelData: slot.modelData
             screen: modelData
             readonly property bool onThisScreen: BarSettings.notifAllMonitors || !Hyprland.focusedMonitor
                                                  || Hyprland.focusedMonitor.name === modelData.name
@@ -119,6 +126,8 @@ Scope {
                     }
                 }
             }
+        }
+          }
         }
     }
 }

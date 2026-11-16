@@ -25,6 +25,10 @@ Scope {
     function close(): void { WallState.open = false; }
   }
 
+  // janela criada só quando precisa (e destruída 5s depois de fechar) — libera RAM/GPU
+  LazyHold { id: winHold; when: WallState.open; delay: 5000 }
+  LazyLoader {
+    active: winHold.active
   PanelWindow {
     id: win
     visible: WallState.open
@@ -37,6 +41,7 @@ Scope {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     anchors { top: true; bottom: true; left: true; right: true }
     onVisibleChanged: if (visible) { root.query = ""; search.text = ""; grid.currentIndex = 0; search.forceActiveFocus(); }
+    Component.onCompleted: if (visible) { root.query = ""; search.text = ""; grid.currentIndex = 0; search.forceActiveFocus(); }
 
     Rectangle {
       anchors.fill: parent
@@ -180,5 +185,6 @@ Scope {
         }
       }
     }
+  }
   }
 }

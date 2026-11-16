@@ -56,12 +56,21 @@ Scope {
   Variants {
     model: Quickshell.screens
 
+    // janela criada só quando precisa (e destruída 5s depois de fechar) — libera RAM/GPU
+    Scope {
+      id: slot
+      required property var modelData
+      LazyHold { id: winHold; when: CCState.open && CCState.screenName === slot.modelData.name; delay: 5000 }
+      LazyLoader {
+        active: winHold.active
     PanelWindow {
       id: win
-      required property var modelData
+      readonly property var modelData: slot.modelData
       screen: modelData
       readonly property bool wanted: CCState.open && CCState.screenName === modelData.name
-      property real shown: wanted ? 1 : 0
+      property bool qsReady: false            // só anima depois de criada (a janela nasce ao abrir)
+      Component.onCompleted: qsReady = true
+      property real shown: wanted && qsReady ? 1 : 0
       Behavior on shown { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
       visible: wanted || shown > 0.01
       onWantedChanged: if (!wanted) { root.confirm = ""; pwField.text = ""; }
@@ -611,6 +620,8 @@ Scope {
             }
           }
         }
+      }
+    }
       }
     }
   }

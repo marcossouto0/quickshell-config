@@ -21,6 +21,7 @@ Scope {
   property string font: Config.font
   property bool open: false
   property string initial: ""
+  signal setText(string q)
   property string query: ""
   property var apps: []          // [{ id, name, generic, keywords, exec, icon, terminal }]
   property var usage: ({})       // { id: { n, t } }
@@ -35,7 +36,7 @@ Scope {
     function open(): void { if (BarSettings.launcherEnabled) root.open = true; }
     function close(): void { root.open = false; }
     // abre já com um texto, ex.: `quickshell ipc call launcher search "=2*3"`
-    function search(q: string): void { if (!BarSettings.launcherEnabled) return; root.initial = q; if (root.open) search.text = q; else root.open = true; }
+    function search(q: string): void { if (!BarSettings.launcherEnabled) return; root.initial = q; if (root.open) root.setText(q); else root.open = true; }
   }
 
   // ---------- apps ----------
@@ -206,6 +207,10 @@ Scope {
   Connections { target: BarSettings; function onLauncherAllDesktopsChanged() { scan.running = true; } }
 
   // ---------- janela ----------
+  // janela criada só quando precisa (e destruída 5s depois de fechar) — libera RAM/GPU
+  LazyHold { id: winHold; when: root.open; delay: 5000 }
+  LazyLoader {
+    active: winHold.active
   PanelWindow {
     id: win
     visible: root.open
@@ -217,6 +222,8 @@ Scope {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     anchors { top: true; bottom: true; left: true; right: true }
     onVisibleChanged: if (visible) { search.text = root.initial; root.initial = ""; list.currentIndex = 0; search.forceActiveFocus(); }
+    Connections { target: root; function onSetText(q) { search.text = q; root.initial = ""; } }
+    Component.onCompleted: if (visible) { search.text = root.initial; root.initial = ""; list.currentIndex = 0; search.forceActiveFocus(); }
 
     MouseArea { anchors.fill: parent; onClicked: root.open = false }
 
@@ -361,5 +368,6 @@ Scope {
         }
       }
     }
+  }
   }
 }

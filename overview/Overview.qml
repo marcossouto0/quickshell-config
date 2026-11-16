@@ -178,9 +178,16 @@ Scope {
   Variants {
     model: Quickshell.screens
 
+    // janela criada só quando precisa (e destruída 3s depois de fechar) — libera RAM/GPU
+    Scope {
+      id: slot
+      required property var modelData
+      LazyHold { id: winHold; when: root.open && Hyprland.monitorFor(slot.modelData) !== null && Hyprland.monitorFor(slot.modelData).name === root.openMonName; delay: 3000 }
+      LazyLoader {
+        active: winHold.active
     PanelWindow {
       id: win
-      required property var modelData
+      readonly property var modelData: slot.modelData
       screen: modelData
       readonly property var hmon: Hyprland.monitorFor(modelData)
       // só o monitor onde abriu (o foco do Hyprland pode mudar com o mouse; isso não)
@@ -208,6 +215,8 @@ Scope {
           hmon: win.hmon
           isFocused: win.isFocused
         }
+      }
+    }
       }
     }
   }

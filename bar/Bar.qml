@@ -934,6 +934,11 @@ Scope {
       // open. Clicks outside the popup card hit the backdrop and close it; the
       // bar strip is cut out of the input mask so bar pills keep working
       // (click another pill to switch, the same pill to close).
+      // A camada dos popups só existe enquanto algum está aberto (e some 3s depois de fechar):
+      // janela escondida guarda contexto de GPU + todos os popups na memória.
+      LazyHold { id: popHold; when: barWin.openPopup !== ""; delay: 3000 }
+      LazyLoader {
+        active: popHold.active
       PanelWindow {
         id: popupLayer
         screen: barWin.modelData
@@ -2693,6 +2698,7 @@ Scope {
             }
           }
         }
+      }
       }
     }
   }

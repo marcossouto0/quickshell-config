@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import QtQuick
 import QtQuick.Layouts
+import "../bar" as QsBar
 
 Scope {
   id: root
@@ -101,8 +102,18 @@ Scope {
   Variants {
     model: Quickshell.screens
 
-    PanelWindow {
+    // janela criada só quando precisa (e destruída 10s depois de fechar) — libera RAM/GPU
+    Scope {
+      id: slot
       required property var modelData
+      QsBar.LazyHold { id: winHold; when: root.showVolume || root.showBrightness; delay: 10000 }
+      LazyLoader {
+        active: winHold.active
+    PanelWindow {
+      id: osdWin
+      readonly property var modelData: slot.modelData
+      property bool qsReady: false
+      Component.onCompleted: qsReady = true
       screen: modelData
 
       visible: root.showVolume || root.showBrightness
@@ -139,7 +150,7 @@ Scope {
           color: root.theme.bgBase
           border.color: root.theme.bgBorder
           border.width: 1
-          opacity: root.showVolume ? 1 : 0
+          opacity: root.showVolume && osdWin.qsReady ? 1 : 0
 
           Behavior on opacity { NumberAnimation { duration: 150 } }
 
@@ -209,7 +220,7 @@ Scope {
           color: root.theme.bgBase
           border.color: root.theme.bgBorder
           border.width: 1
-          opacity: root.showBrightness ? 1 : 0
+          opacity: root.showBrightness && osdWin.qsReady ? 1 : 0
 
           Behavior on opacity { NumberAnimation { duration: 150 } }
 
@@ -264,6 +275,8 @@ Scope {
             }
           }
         }
+      }
+    }
       }
     }
   }

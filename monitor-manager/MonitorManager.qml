@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import "../bar" as QsBar
 
 Scope {
   id: root
@@ -206,6 +207,10 @@ Scope {
     }
   }
 
+  // janela criada só quando precisa (e destruída 3s depois de fechar) — libera RAM/GPU
+  QsBar.LazyHold { id: winHold; when: root.isOpen; delay: 3000 }
+  LazyLoader {
+    active: winHold.active
   PanelWindow {
     id: overlay
     visible: root.isOpen
@@ -532,5 +537,6 @@ Scope {
         }
       }
     }
+  }
   }
 }

@@ -6,12 +6,16 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import "../bar" as QsBar
 
 Scope {
   id: root
   property var theme: DefaultTheme {}
   property string font: "Hack Nerd Font"
 
+  // janela só existe aberta (LazyLoader) — economiza RAM
+  property bool panelOpen: false
+  signal panelShown()
   property string searchText: ""
   property string previewPath: ""
 
@@ -19,11 +23,11 @@ Scope {
     target: "wallpaper"
 
     function toggle(): void {
-      wallpaperPanel.visible = !wallpaperPanel.visible;
-      if (wallpaperPanel.visible) {
+      root.panelOpen = !root.panelOpen;
+      if (root.panelOpen) {
         root.searchText = "";
         root.previewPath = "";
-        searchInput.forceActiveFocus();
+        root.panelShown();
         if (WallpaperService.wallpapers.length === 0) WallpaperService.rescan();
       }
     }
@@ -38,9 +42,15 @@ Scope {
     });
   }
 
+  // janela criada só quando precisa (e destruída 3s depois de fechar) — libera RAM/GPU
+  QsBar.LazyHold { id: winHold; when: root.panelOpen; delay: 3000 }
+  LazyLoader {
+    active: winHold.active
   PanelWindow {
     id: wallpaperPanel
-    visible: false
+    visible: root.panelOpen
+    Component.onCompleted: searchInput.forceActiveFocus()
+    Connections { target: root; function onPanelShown() { searchInput.forceActiveFocus(); } }
     focusable: true
     color: "transparent"
 
@@ -60,7 +70,7 @@ Scope {
     // Dark overlay backdrop
     MouseArea {
       anchors.fill: parent
-      onClicked: wallpaperPanel.visible = false
+      onClicked: root.panelOpen = false
 
       Rectangle {
         anchors.fill: parent
@@ -177,7 +187,7 @@ Scope {
                 if (root.previewPath !== "") {
                   root.previewPath = "";
                 } else {
-                  wallpaperPanel.visible = false;
+                  root.panelOpen = false;
                 }
               }
             }
@@ -412,5 +422,6 @@ Scope {
         }
       }
     }
+  }
   }
 }

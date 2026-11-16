@@ -21,7 +21,11 @@ Item {
 
   signal closeRequested()
 
-  property real shown: open ? 1 : 0
+  // a camada dos popups é criada na hora de abrir: só anima depois de pronta e avisa os
+  // handlers de onOpenChanged (que não disparam quando o popup já nasce aberto)
+  property bool ready: false
+  property real shown: open && ready ? 1 : 0
+  Component.onCompleted: { ready = true; if (open) openChanged(); }
   Behavior on shown { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
   // horizontal position: centered under the anchor, clamped to the screen
