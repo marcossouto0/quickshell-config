@@ -48,6 +48,7 @@ Onde ficam as coisas que você costuma querer mudar:
 | `bar/BarSettings.qml` | Preferências do menu ⚙ (salvas em JSON, aplicadas ao vivo) |
 | `bar/Config.qml` | Fontes, intervalos, comandos e pasta de estado |
 | `bar/SystemInfo.qml` | CPU, RAM, temperatura, GPU, rede, disco, atualizações |
+| `battery/Battery.qml`, `battery/BatteryWarn.qml` | Bateria via UPower (pílula na barra) e aviso de bateria baixa |
 | `dock/Dock.qml`, `dock/DockState.qml` | Dock de apps (fixados em `dock.json`, auto-ocultar) |
 | `bar/NetSpeed.qml` | Velocidade da rede (↓/↑), gráfico de 60 s e totais (`/proc/net/dev`) |
 | `bar/Weather.qml`, `WeatherPanel.qml` | Clima (Open-Meteo) e o popup dele |
@@ -142,6 +143,18 @@ Barra de apps embaixo da tela, toda na pasta `dock/` (`Dock.qml` = janela/visual
 - **Remover de vez:** `git revert <hash do commit da dock>` (ou apague a pasta `dock/` e as duas linhas marcadas
   "Dock" no `shell.qml`; as opções `dock*` em `bar/BarSettings.qml`/`SettingsPanel.qml` podem ficar).
   O arquivo `~/.local/state/quickshell/dock.json` pode ser apagado depois.
+
+## Bateria (notebook)
+Tudo na pasta `battery/` (`Battery.qml` = dados do UPower, `BatteryWarn.qml` = aviso).
+- A pílula fica ao lado da temperatura e **só aparece se o PC tiver bateria** (no desktop some sozinha).
+  Mostra ícone (raio quando carregando), `%` e o tempo restante/até encher quando o UPower souber.
+  Cor: verde carregando, normal acima de 20%, laranja ≤ 20%, vermelho ≤ 10%.
+- Aviso por notificação: uma vez ao chegar em 20% e outra (crítica) em 10%, só fora da tomada.
+  Limites: `lowAt` / `criticalAt` em `battery/Battery.qml`.
+- ⚙ → Módulos → Bateria (notebook): "Bateria" (pílula) e "Aviso de bateria baixa".
+- Precisa do serviço `upower` (já instalado: `pacman -S upower`).
+- **Remover de vez:** `git revert <hash do commit da bateria>` (ou apague a pasta `battery/`, as duas linhas
+  marcadas "Bateria" no `shell.qml`, o `import "../battery"` e a pílula `batteryPill` no `bar/Bar.qml`).
 
 ## Pílula de rede
 - O que a pílula mostra é configurável em ⚙ → Módulos → "Pílula de rede" (`BarSettings.netShow*`):

@@ -135,6 +135,10 @@ Column {
         { value: "top-left", label: "↖" }, { value: "top-right", label: "↗" },
         { value: "bottom-left", label: "↙" }, { value: "bottom-right", label: "↘" }
       ] } },
+      { title: "Bateria (notebook)", items: [
+        { key: "showBattery", label: "Bateria", desc: "Porcentagem e tempo restante; só aparece se o PC tiver bateria", ic: "󰁹", col: "accentGreen" },
+        { key: "batteryWarn", label: "Aviso de bateria baixa", desc: "Notificação em 20% e em 10%", ic: "󰂃", col: "accentRed" }
+      ]},
       { title: "Teclado", items: [
         { key: "showLayout", label: "Layout do teclado", desc: "Indicador BR/US na barra; clique troca", ic: "\uf11c", col: "accentCyan" },
         { key: "layoutOsd", label: "Popup ao trocar o layout", desc: "Cartão rápido no meio da tela", ic: "󰌌", col: "accentCyan" }

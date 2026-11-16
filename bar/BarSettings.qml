@@ -19,6 +19,9 @@ Singleton {
   property alias showMedia: adapter.showMedia
   property alias showTitle: adapter.showTitle
   property alias showWeather: adapter.showWeather
+  // Bateria (pasta battery/): pílula só aparece se houver bateria; aviso de bateria baixa
+  property alias showBattery: adapter.showBattery
+  property alias batteryWarn: adapter.batteryWarn
   // Seletor de papel de parede (pasta wallpicker/)
   property alias wallpickerEnabled: adapter.wallpickerEnabled
   property alias wallpaperDir: adapter.wallpaperDir
@@ -108,6 +111,8 @@ Singleton {
     showMedia: true,
     showTitle: true,
     showWeather: true,
+    showBattery: true,
+    batteryWarn: true,
     wallpickerEnabled: true,
     wallpaperDir: "~/Imagens/Wallpapers",
     wallpaperTarget: "both",
@@ -199,6 +204,8 @@ Singleton {
       property bool showMedia: true
       property bool showTitle: true
       property bool showWeather: true
+      property bool showBattery: true
+      property bool batteryWarn: true
       property bool wallpickerEnabled: true
       property string wallpaperDir: "~/Imagens/Wallpapers"
       property string wallpaperTarget: "both"

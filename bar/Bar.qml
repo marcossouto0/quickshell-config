@@ -17,6 +17,7 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import "../notifications"
+import "../battery"
 Scope {
   id: root
   property var theme: DefaultTheme {}
@@ -709,6 +710,34 @@ Scope {
                 font.pixelSize: BarSettings.px(11)
                 font.family: root.font
               }
+            }
+          }
+
+          // Bateria (battery/Battery.qml) — só aparece se houver bateria (notebook)
+          Pill {
+            id: batteryPill
+            theme: root.theme
+            hPadding: 6
+            interactive: false
+            visible: BarSettings.showBattery && Battery.present
+            Accessible.role: Accessible.StaticText
+            Accessible.name: "Bateria: " + Battery.pct + "%, " + Battery.stateText + (Battery.timeText ? ", " + Battery.timeText : "")
+
+            Text {
+              anchors.verticalCenter: parent.verticalCenter
+              text: Battery.icon
+              color: Battery.charging || Battery.full ? root.theme.accentGreen
+                   : Battery.level === "critical" ? root.theme.batteryCritical
+                   : Battery.level === "low" ? root.theme.batteryWarning : root.theme.batteryGood
+              font.pixelSize: BarSettings.px(14)
+              font.family: Config.iconFont
+            }
+            Text {
+              anchors.verticalCenter: parent.verticalCenter
+              text: Battery.pct + "%" + (Battery.timeText && !Battery.full ? " · " + Battery.timeText : "")
+              color: Battery.level === "critical" && !Battery.charging ? root.theme.batteryCritical : root.theme.textPrimary
+              font.pixelSize: BarSettings.px(11)
+              font.family: root.font
             }
           }
 
