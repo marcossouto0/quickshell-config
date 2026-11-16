@@ -37,7 +37,7 @@ Scope {
   }
 
   PwObjectTracker {
-    objects: [Pipewire.defaultAudioSink]
+    objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
   }
 
   // Brightness state
@@ -655,6 +655,30 @@ Scope {
               anchors.centerIn: parent
               spacing: 2
 
+              // Microphone (left: mute, wheel: volume, right: audio popup)
+              QuickButton {
+                id: micBtn
+                theme: root.theme
+                readonly property var src: Pipewire.defaultAudioSource
+                readonly property bool ok: src !== null && src.audio !== null
+                readonly property bool muted: !ok || src.audio.muted
+                visible: src !== null
+                icon: muted ? "󰍭" : "󰍬"
+                iconColor: muted ? root.theme.accentRed : root.theme.accentGreen
+                active: muted && ok
+                Accessible.role: Accessible.Button
+                Accessible.name: muted ? "Microfone mudo" : "Microfone ativo"
+                onClicked: (mouse) => {
+                  if (mouse.button === Qt.RightButton) { barWin.togglePopup("volume"); return; }
+                  if (ok) src.audio.muted = !src.audio.muted;
+                }
+                onWheeled: (wheel) => {
+                  if (!ok) return;
+                  src.audio.muted = false;
+                  src.audio.volume = Math.max(0, Math.min(1, src.audio.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05)));
+                }
+              }
+
               // @QUICK_ITEMS@
 
               // Notifications (left: history, right: Não perturbe)
@@ -1082,6 +1106,140 @@ Scope {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: Pipewire.preferredDefaultAudioSink = parent.modelData
+                  }
+                }
+              }
+            }
+
+            // ---- Microphone (default source) ----
+            Rectangle { width: parent.width; height: 1; color: root.theme.bgBorder }
+            Text {
+              width: parent.width
+              text: "Entrada (microfone)"
+              color: root.theme.accentPrimary
+              font.pixelSize: 12
+              font.family: root.font
+              font.bold: true
+            }
+            Text {
+              width: parent.width
+              readonly property var src: Pipewire.defaultAudioSource
+              text: src ? (src.description || src.nickname || src.name) : "Nenhum microfone"
+              color: root.theme.textSecondary
+              font.pixelSize: 11
+              font.family: root.font
+              elide: Text.ElideRight
+            }
+            Item {
+              id: micRowItem
+              width: parent.width
+              height: 26
+              readonly property var src: Pipewire.defaultAudioSource
+              readonly property bool ok: src !== null && src.audio !== null
+              readonly property bool muted: ok && src.audio.muted
+              readonly property real value: ok ? Math.max(0, Math.min(1, src.audio.volume)) : 0
+
+              BarButton {
+                id: micMuteBtn
+                theme: root.theme
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: 30
+                highlighted: micRowItem.muted
+                text: micRowItem.muted || !micRowItem.ok ? "󰍭" : "󰍬"
+                onClicked: if (micRowItem.ok) micRowItem.src.audio.muted = !micRowItem.src.audio.muted
+              }
+              Item {
+                anchors.left: micMuteBtn.right
+                anchors.leftMargin: 10
+                anchors.right: micPct.left
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                height: 20
+                Rectangle {
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: parent.width; height: 6; radius: 3
+                  color: root.theme.bgSurface
+                  border.width: 1
+                  border.color: root.theme.bgBorder
+                }
+                Rectangle {
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: parent.width * micRowItem.value; height: 6; radius: 3
+                  color: micRowItem.muted ? root.theme.textMuted : root.theme.accentGreen
+                  Behavior on width { enabled: !micMouse.pressed; NumberAnimation { duration: 90 } }
+                }
+                Rectangle {
+                  x: parent.width * micRowItem.value - width / 2
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: micMouse.pressed || micMouse.containsMouse ? 16 : 13
+                  height: width; radius: width / 2
+                  color: root.theme.textPrimary
+                  border.width: 2
+                  border.color: micRowItem.muted ? root.theme.textMuted : root.theme.accentGreen
+                  Behavior on width { NumberAnimation { duration: 100 } }
+                }
+                MouseArea {
+                  id: micMouse
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  function setFrom(x) {
+                    if (!micRowItem.ok) return;
+                    micRowItem.src.audio.muted = false;
+                    micRowItem.src.audio.volume = Math.max(0, Math.min(1, x / width));
+                  }
+                  onPressed: (mouse) => setFrom(mouse.x)
+                  onPositionChanged: (mouse) => { if (pressed) setFrom(mouse.x); }
+                }
+              }
+              Text {
+                id: micPct
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: 40
+                horizontalAlignment: Text.AlignRight
+                text: micRowItem.ok ? (micRowItem.muted ? "mudo" : Math.round(micRowItem.src.audio.volume * 100) + "%") : "–"
+                color: micRowItem.muted ? root.theme.accentRed : root.theme.textPrimary
+                font.pixelSize: 11
+                font.family: root.font
+              }
+            }
+            Column {
+              id: srcList
+              width: parent.width
+              spacing: 4
+              readonly property var sources: Pipewire.nodes.values.filter(n => !n.isSink && !n.isStream && n.audio)
+              visible: sources.length > 1
+              Repeater {
+                model: srcList.sources
+                Rectangle {
+                  required property var modelData
+                  readonly property bool isDefault: Pipewire.defaultAudioSource === modelData
+                  width: srcList.width
+                  height: 26
+                  radius: 8
+                  color: isDefault ? Qt.tint(root.theme.bgSurface, Qt.rgba(root.theme.accentGreen.r, root.theme.accentGreen.g, root.theme.accentGreen.b, 0.2))
+                       : srcMouse.containsMouse ? root.theme.bgSurface : "transparent"
+                  Behavior on color { ColorAnimation { duration: 120 } }
+                  Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (parent.isDefault ? "󰍬  " : "     ") + (parent.modelData.description || parent.modelData.nickname || parent.modelData.name)
+                    color: parent.isDefault ? root.theme.textPrimary : root.theme.textSecondary
+                    font.pixelSize: 11
+                    font.family: root.font
+                    elide: Text.ElideRight
+                  }
+                  MouseArea {
+                    id: srcMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Pipewire.preferredDefaultAudioSource = parent.modelData
                   }
                 }
               }
