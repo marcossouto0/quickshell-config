@@ -16,6 +16,7 @@ import "app-launcher"
 import "notifications"
 import "theme-switcher"
 import "wallpaper"
+import "wallpicker"      // Seletor de papel de parede — pra remover: apague esta linha, a "WallPicker {" e a pasta wallpicker/
 import "osd"
 import "monitor-manager"
 import "idle-inhibitor"
@@ -29,6 +30,7 @@ Scope {
   AppLauncher { theme: ts.theme }
   NotificationPopup { theme: ts.theme }
   WallpaperManager { theme: ts.theme }
+  WallPicker { theme: ts.theme }   // Seletor de papel de parede (wallpicker/) — ver README
   OSD { theme: ts.theme }
   LayoutOSD { theme: ts.theme }
   Overview { theme: ts.theme }

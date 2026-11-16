@@ -97,6 +97,10 @@ Column {
         { key: "showUpdates", label: "Atualizações", desc: "Pacotes do pacman e do AUR pra atualizar", ic: "󰏔", col: "accentOrange" },
         { key: "showTray", label: "Bandeja", desc: "Ícones dos apps em segundo plano", ic: "\uf0c9", col: "textSecondary" }
       ]},
+      { title: "Papel de parede", items: [
+        { key: "wallpickerEnabled", label: "Seletor de papel de parede", desc: "SUPER+SHIFT+P; pasta e monitor ficam no próprio seletor", ic: "󰸉", col: "accentPrimary" },
+        { key: "wallpaperFollowTheme", label: "Tema segue o papel de parede", desc: "Gera as cores da barra pela imagem escolhida", ic: "󰏘", col: "accentOrange" }
+      ]},
       { title: "Sistema", items: [
         { key: "showCpu", label: "CPU", desc: "Uso do processador; clique mostra os processos", ic: "\uf4bc", col: "accentCyan" },
         { key: "showRam", label: "RAM", desc: "Memória em uso; clique mostra os detalhes", ic: "\uefc5", col: "accentGreen" },

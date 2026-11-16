@@ -157,6 +157,19 @@ Barra de apps embaixo da tela, toda na pasta `dock/` (`Dock.qml` = janela/visual
 - O popup de rede tem "Uso da rede": interface, velocidade, gráfico dos últimos 60 s
   (verde = download, azul = upload) e total desde o boot.
 
+## Seletor de papel de parede (SUPER+SHIFT+P)
+Tudo na pasta `wallpicker/` (`WallPicker.qml` = janela, `WallState.qml` = lista/aplicar, `apply.sh` = troca e salva).
+- Abre com **SUPER+SHIFT+P** ou `quickshell ipc call wallpicker toggle | open | close`.
+- Miniaturas da pasta `~/Imagens/Wallpapers` (troque no campo do topo e aperte Enter; lê até 1 subpasta).
+- Digite pra buscar pelo nome; setas + Enter ou clique aplicam; Esc ou clique fora fecham.
+- Monitor: **LG** (HDMI-A-1), **TRO** (HDMI-A-2) ou **Ambos**. O ● verde marca o que está em uso.
+- "Tema segue o papel de parede" (no seletor ou ⚙ → Módulos) chama `quickshell ipc call theme wallpaper <img>` (matugen).
+- Troca pelo **hyprpaper** (sem animação). Se `awww` ou `swww` estiver instalado e rodando, usa ele com transição suave.
+- Salva em `~/.config/hypr/hyprpaper.conf` (um bloco por monitor), então volta igual depois de reiniciar.
+  O original ficou em `hyprpaper.conf.bak-wallpicker`.
+- Desligar: ⚙ → Módulos → Papel de parede. **Remover:** `git revert <hash>` (ou apague `wallpicker/` e as 2 linhas
+  marcadas no `shell.qml`) e tire o bind SUPER+SHIFT+P do `binds.lua`.
+
 ## Pílula de música (barra)
 - Clique esquerdo = play/pause; botão direito = abre o mini player; meio = próxima faixa; roda = volume do player.
 - Código: `mediaPill` em `bar/Bar.qml` (`onClicked`). O botão direito na pílula não abre as configurações,

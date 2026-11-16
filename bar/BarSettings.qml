@@ -19,6 +19,11 @@ Singleton {
   property alias showMedia: adapter.showMedia
   property alias showTitle: adapter.showTitle
   property alias showWeather: adapter.showWeather
+  // Seletor de papel de parede (pasta wallpicker/)
+  property alias wallpickerEnabled: adapter.wallpickerEnabled
+  property alias wallpaperDir: adapter.wallpaperDir
+  property alias wallpaperTarget: adapter.wallpaperTarget     // "HDMI-A-1" | "HDMI-A-2" | "both"
+  property alias wallpaperFollowTheme: adapter.wallpaperFollowTheme
   property alias showUpdates: adapter.showUpdates
   property alias showVolume: adapter.showVolume
   property alias showCpu: adapter.showCpu
@@ -92,6 +97,10 @@ Singleton {
     showMedia: true,
     showTitle: true,
     showWeather: true,
+    wallpickerEnabled: true,
+    wallpaperDir: "~/Imagens/Wallpapers",
+    wallpaperTarget: "both",
+    wallpaperFollowTheme: false,
     showUpdates: true,
     showVolume: true,
     showCpu: true,
@@ -171,6 +180,10 @@ Singleton {
       property bool showMedia: true
       property bool showTitle: true
       property bool showWeather: true
+      property bool wallpickerEnabled: true
+      property string wallpaperDir: "~/Imagens/Wallpapers"
+      property string wallpaperTarget: "both"
+      property bool wallpaperFollowTheme: false
       property bool showUpdates: true
       property bool showVolume: true
       property bool showCpu: true
