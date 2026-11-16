@@ -8,6 +8,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
+import "../notifications"
 Scope {
   id: root
   property var theme: DefaultTheme {}
@@ -28,7 +29,7 @@ Scope {
   IpcHandler {
     target: "bar"
     function toggle(): void { root.barVisible = !root.barVisible; }
-    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram|gpu)
+    // e.g. `quickshell ipc call bar popup calendar` (calendar|volume|network|updates|weather|cpu|ram|gpu|notifications)
     function popup(name: string): void { root.popupRequested(name); }
   }
 
@@ -626,6 +627,42 @@ Scope {
             }
           }
 
+          // Quick toggles group (compact icons)
+          Rectangle {
+            id: quickGroup
+            height: 24
+            width: quickRow.implicitWidth + 6
+            radius: 12
+            color: root.theme.bgSurface
+            border.width: 1
+            border.color: root.theme.bgBorder
+            Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+            Row {
+              id: quickRow
+              anchors.centerIn: parent
+              spacing: 2
+
+              // @QUICK_ITEMS@
+
+              // Notifications (left: history, right: Não perturbe)
+              QuickButton {
+                id: notifBtn
+                theme: root.theme
+                icon: NotificationService.doNotDisturb ? "󰂛" : "󰂚"
+                iconColor: NotificationService.doNotDisturb ? root.theme.accentRed : root.theme.textPrimary
+                badge: NotificationService.doNotDisturb ? 0 : NotificationService.unread
+                active: barWin.openPopup === "notifications"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Notificações: " + NotificationService.unread + (NotificationService.doNotDisturb ? ", não perturbe" : "")
+                onClicked: (mouse) => {
+                  if (mouse.button === Qt.RightButton) NotificationService.doNotDisturb = !NotificationService.doNotDisturb;
+                  else barWin.togglePopup("notifications");
+                }
+              }
+            }
+          }
+
           // System Tray
           // There's an issue that some tray not display correctly.
           // https://github.com/quickshell-mirror/quickshell/issues/26
@@ -707,7 +744,7 @@ Scope {
       PanelWindow {
         id: popupLayer
         screen: barWin.modelData
-        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible
+        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -1787,6 +1824,207 @@ Scope {
               theme: root.theme
               text: "󰄪 Abrir btop"
               onClicked: { barWin.openPopup = ""; Quickshell.execDetached(["kitty", "-1", "fish", "-c", "btop"]); }
+            }
+          }
+
+          // ---- Notifications ----
+          BarPopup {
+            id: notifPopup
+            theme: root.theme
+            anchorItem: notifBtn
+            barWindow: barWin
+            popupWidth: 340
+            open: barWin.openPopup === "notifications"
+            onCloseRequested: barWin.openPopup = ""
+            onOpenChanged: if (open) NotificationService.markRead()
+
+            function timeLabel(d) {
+              const now = Date.now();
+              const s = Math.floor((now - d.getTime()) / 1000);
+              if (s < 60) return "agora";
+              if (s < 3600) return Math.floor(s / 60) + " min";
+              if (s < 86400 && new Date().getDate() === d.getDate()) return Qt.formatDateTime(d, "HH:mm");
+              return Qt.formatDateTime(d, "dd/MM HH:mm");
+            }
+
+            Item {
+              width: parent.width
+              height: 24
+              Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Notificações"
+                color: root.theme.accentPrimary
+                font.pixelSize: 12
+                font.family: root.font
+                font.bold: true
+              }
+              BarButton {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                theme: root.theme
+                visible: NotificationService.history.length > 0
+                text: "Limpar tudo"
+                onClicked: { NotificationService.clearHistory(); NotificationService.dismissAll(); }
+              }
+            }
+
+            // Não perturbe switch
+            Rectangle {
+              width: parent.width
+              height: 32
+              radius: 8
+              color: dndMouse.containsMouse ? Qt.tint(root.theme.bgSurface, Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.08)) : root.theme.bgSurface
+              border.width: 1
+              border.color: root.theme.bgBorder
+              Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                text: (NotificationService.doNotDisturb ? "󰂛" : "󰂚") + "  Não perturbe"
+                color: root.theme.textPrimary
+                font.pixelSize: 11
+                font.family: root.font
+              }
+              Rectangle {
+                id: dndTrack
+                anchors.right: parent.right
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                width: 34; height: 18; radius: 9
+                color: NotificationService.doNotDisturb ? root.theme.accentPrimary : root.theme.bgBase
+                border.width: 1
+                border.color: root.theme.bgBorder
+                Behavior on color { ColorAnimation { duration: 150 } }
+                Rectangle {
+                  width: 12; height: 12; radius: 6
+                  anchors.verticalCenter: parent.verticalCenter
+                  x: NotificationService.doNotDisturb ? parent.width - width - 3 : 3
+                  color: NotificationService.doNotDisturb ? root.theme.bgBase : root.theme.textSecondary
+                  Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                }
+              }
+              MouseArea {
+                id: dndMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: NotificationService.doNotDisturb = !NotificationService.doNotDisturb
+              }
+            }
+
+            Text {
+              visible: NotificationService.history.length === 0
+              width: parent.width
+              horizontalAlignment: Text.AlignHCenter
+              topPadding: 8
+              bottomPadding: 8
+              text: "Nenhuma notificação"
+              color: root.theme.textMuted
+              font.pixelSize: 11
+              font.family: root.font
+            }
+
+            ListView {
+              id: notifList
+              width: parent.width
+              height: Math.min(contentHeight, 380)
+              visible: NotificationService.history.length > 0
+              clip: true
+              spacing: 6
+              boundsBehavior: Flickable.StopAtBounds
+              model: NotificationService.history
+              delegate: Rectangle {
+                id: nItem
+                required property var modelData
+                required property int index
+                width: notifList.width
+                height: nCol.implicitHeight + 14
+                radius: 8
+                color: root.theme.bgSurface
+                border.width: 1
+                border.color: modelData.urgency === 2 ? root.theme.accentRed : root.theme.bgBorder
+
+                Column {
+                  id: nCol
+                  x: 10
+                  y: 7
+                  width: parent.width - 20
+                  spacing: 2
+                  Item {
+                    width: parent.width
+                    height: 14
+                    Text {
+                      anchors.left: parent.left
+                      anchors.right: nTime.left
+                      anchors.rightMargin: 24
+                      text: nItem.modelData.app || "Notificação"
+                      elide: Text.ElideRight
+                      color: root.theme.textMuted
+                      font.pixelSize: 9
+                      font.family: root.font
+                    }
+                    Text {
+                      id: nTime
+                      anchors.right: parent.right
+                      anchors.rightMargin: 16
+                      text: notifPopup.timeLabel(nItem.modelData.time)
+                      color: root.theme.textMuted
+                      font.pixelSize: 9
+                      font.family: root.font
+                    }
+                  }
+                  Text {
+                    width: parent.width
+                    visible: text !== ""
+                    text: nItem.modelData.summary
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    color: root.theme.textPrimary
+                    font.pixelSize: 11
+                    font.bold: true
+                    font.family: root.font
+                  }
+                  Text {
+                    width: parent.width
+                    visible: text !== ""
+                    text: nItem.modelData.body
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                    color: root.theme.textSecondary
+                    font.pixelSize: 10
+                    font.family: root.font
+                  }
+                }
+                // remove one
+                Text {
+                  anchors.right: parent.right
+                  anchors.top: parent.top
+                  anchors.rightMargin: 6
+                  anchors.topMargin: 4
+                  text: "󰅖"
+                  color: xMouse.containsMouse ? root.theme.accentRed : root.theme.textMuted
+                  font.pixelSize: 12
+                  font.family: "JetBrainsMono Nerd Font Propo"
+                  MouseArea {
+                    id: xMouse
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: NotificationService.removeHistory(nItem.index)
+                  }
+                }
+              }
+            }
+            Text {
+              width: parent.width
+              text: "Clique direito no sino liga/desliga o Não perturbe"
+              color: root.theme.textMuted
+              font.pixelSize: 9
+              font.family: root.font
             }
           }
 

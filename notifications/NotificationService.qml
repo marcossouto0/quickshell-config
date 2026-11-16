@@ -12,6 +12,35 @@ Singleton {
     readonly property int count: notifications.length
     property int _seqCounter: 0
 
+    // History (kept even in "Não perturbe" mode); plain objects, newest first
+    property var history: []
+    property int unread: 0
+    readonly property int historyMax: 50
+
+    function _stripMarkup(t) {
+        return (t || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    }
+    function _record(n) {
+        const item = {
+            app: n.appName || "",
+            icon: n.appIcon || "",
+            summary: _stripMarkup(n.summary),
+            body: _stripMarkup(n.body),
+            time: new Date(),
+            urgency: n.urgency
+        };
+        root.history = [item, ...root.history].slice(0, root.historyMax);
+        root.unread += 1;
+    }
+    function clearHistory(): void { root.history = []; root.unread = 0; }
+    function removeHistory(index): void {
+        const h = root.history.slice();
+        h.splice(index, 1);
+        root.history = h;
+        if (root.unread > h.length) root.unread = h.length;
+    }
+    function markRead(): void { root.unread = 0; }
+
     Component {
         id: notifDataComp
         NotificationData {}
@@ -26,10 +55,12 @@ Singleton {
         keepOnReload:        false
 
         onNotification: function(notification) {
-            if (root.doNotDisturb) return;
-
             if (!notification.appName && !notification.summary
                 && !notification.body && !notification.image) return;
+
+            root._record(notification);
+            // "Não perturbe": keep it in the history, but don't show a popup
+            if (root.doNotDisturb) return;
 
             notification.tracked = true;
 
