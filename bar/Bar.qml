@@ -10,7 +10,7 @@ import Quickshell.Services.Pipewire
 Scope {
   id: root
   property var theme: DefaultTheme {}
-  property string font: "Hack Nerd Font"
+  property string font: "JetBrains Mono Nerd Font"
   property bool barVisible: true
 
   // MPRIS active player
@@ -228,7 +228,7 @@ Scope {
 
               Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.activePlayer && root.activePlayer.isPlaying ? "󰐊" : "󰏤"
+                text: root.activePlayer && root.activePlayer.isPlaying ? "󰏤󰏤" : "󰐊"
                 color: root.theme.accentPrimary
                 font.pixelSize: 14
                 font.family: root.font
@@ -353,61 +353,9 @@ Scope {
             }
           }
 
-          // Brightness
-          Rectangle {
-            height: 24
-            width: brightContent.width + 12
-            radius: 12
-            color: root.theme.bgSurface
-            visible: brightnessFile.path !== ""
-
-            Accessible.role: Accessible.StaticText
-            Accessible.name: "Brightness: " + Math.round(root.brightnessValue * 100) + "%"
-
-            Row {
-              id: brightContent
-              anchors.centerIn: parent
-              spacing: 6
-
-              Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "󰃠"
-                color: root.theme.accentOrange
-                font.pixelSize: 14
-                font.family: root.font
-              }
-
-              Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: Math.round(root.brightnessValue * 100) + "%"
-                color: root.theme.textPrimary
-                font.pixelSize: 11
-                font.family: root.font
-              }
-            }
-
-            MouseArea {
-              anchors.fill: parent
-              cursorShape: Qt.PointingHandCursor
-              onWheel: (wheel) => {
-                brightnessSetProc.command = wheel.angleDelta.y > 0
-                  ? ["brightnessctl", "set", "5%+"]
-                  : ["brightnessctl", "set", "5%-"];
-                brightnessSetProc.running = true;
-              }
-            }
-          }
-
           // System Info
           Row {
             id: sysInfo
-
-            readonly property color batteryColor: {
-              if (SystemInfo.batteryCharging) return root.theme.accentGreen;
-              if (SystemInfo.batteryLevelRaw > 20) return root.theme.batteryGood;
-              if (SystemInfo.batteryLevelRaw > 10) return root.theme.batteryWarning;
-              return root.theme.batteryCritical;
-            }
 
             spacing: 4
 
@@ -442,6 +390,37 @@ Scope {
               }
             }
 
+			// RAM
+			Rectangle {
+			  height: 24
+			  width: ramContent.width + 12
+			  radius: 12
+			  color: root.theme.bgSurface
+			  Accessible.role: Accessible.StaticText
+			  Accessible.name: "RAM: " + SystemInfo.memoryUsage
+             
+			  Row {
+			    id: ramContent
+			    anchors.centerIn: parent
+			    spacing: 6
+              
+			    Text {
+			      anchors.verticalCenter: parent.verticalCenter
+			      text: "󰻠"
+			      color: root.theme.accentOrange
+			      font.pixelSize: 14
+			      font.family: root.font
+			    }
+			    Text {
+			      anchors.verticalCenter: parent.verticalCenter
+			      text: SystemInfo.memoryUsage
+			      color: root.theme.textPrimary
+			      font.pixelSize: 11
+			      font.family: root.font
+			    }
+			  }
+			}
+
             // Network
             Rectangle {
               height: 24
@@ -474,37 +453,6 @@ Scope {
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
                   text: SystemInfo.networkInfo
-                  color: root.theme.textPrimary
-                  font.pixelSize: 11
-                  font.family: root.font
-                }
-              }
-            }
-
-            // Battery
-            Rectangle {
-              height: 24
-              width: battContent.width + 12
-              radius: 12
-              color: root.theme.bgSurface
-              Accessible.role: Accessible.StaticText
-              Accessible.name: "Battery: " + SystemInfo.batteryLevel
-
-              Row {
-                id: battContent
-                anchors.centerIn: parent
-                spacing: 6
-
-                Text {
-                  anchors.verticalCenter: parent.verticalCenter
-                  text: SystemInfo.batteryIcon
-                  color: sysInfo.batteryColor
-                  font.pixelSize: 14
-                  font.family: root.font
-                }
-                Text {
-                  anchors.verticalCenter: parent.verticalCenter
-                  text: SystemInfo.batteryLevel
                   color: root.theme.textPrimary
                   font.pixelSize: 11
                   font.family: root.font
