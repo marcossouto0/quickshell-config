@@ -57,6 +57,11 @@ Singleton {
   property alias showTray: adapter.showTray
   property alias showLayout: adapter.showLayout
   property alias layoutOsd: adapter.layoutOsd
+  // Layout das janelas (pasta wslayout/): indicador na barra, nome curto, OSD ao trocar e ao mudar de workspace
+  property alias showWsLayout: adapter.showWsLayout
+  property alias wsLayoutName: adapter.wsLayoutName
+  property alias wsLayoutOsd: adapter.wsLayoutOsd
+  property alias wsLayoutOsdOnWorkspace: adapter.wsLayoutOsdOnWorkspace
   property alias overviewLive: adapter.overviewLive
   // Lançador de apps (pasta launcher/)
   property alias launcherEnabled: adapter.launcherEnabled
@@ -143,6 +148,10 @@ Singleton {
     showTray: true,
     showLayout: true,
     layoutOsd: true,
+    showWsLayout: true,
+    wsLayoutName: false,
+    wsLayoutOsd: true,
+    wsLayoutOsdOnWorkspace: false,
     overviewLive: true,
     launcherEnabled: true,
     launcherWindows: true,
@@ -236,6 +245,10 @@ Singleton {
       property bool showTray: true
       property bool showLayout: true
       property bool layoutOsd: true
+      property bool showWsLayout: true
+      property bool wsLayoutName: false
+      property bool wsLayoutOsd: true
+      property bool wsLayoutOsdOnWorkspace: false
       property bool overviewLive: true
       property bool launcherEnabled: true
       property bool launcherWindows: true

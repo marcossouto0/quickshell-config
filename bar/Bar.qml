@@ -18,6 +18,7 @@ import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import "../notifications"
 import "../battery"
+import "../wslayout"
 Scope {
   id: root
   property var theme: DefaultTheme {}
@@ -845,6 +846,24 @@ Scope {
                 onClicked: KeyboardLayout.next()
               }
 
+              // Layout das janelas do workspace deste monitor (wslayout/). Esquerdo: próximo; direito: menu
+              QuickButton {
+                id: wsLayoutBtn
+                theme: root.theme
+                readonly property string lay: WsLayout.layoutOfMonitor(barWin.modelData.name)
+                visible: BarSettings.showWsLayout && lay !== ""
+                icon: WsLayout.iconOf(lay)
+                iconColor: root.theme.accentPrimary
+                label: BarSettings.wsLayoutName ? WsLayout.shortOf(lay) : ""
+                active: barWin.openPopup === "wslayout"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Layout das janelas: " + WsLayout.nameOf(lay)
+                onClicked: (mouse) => {
+                  if (mouse.button === Qt.RightButton) barWin.togglePopup("wslayout");
+                  else WsLayout.cycle(mouse.button === Qt.MiddleButton ? -1 : 1, WsLayout.wsOfMonitor(barWin.modelData.name));
+                }
+              }
+
               // Rede só com ícone (⚙ → Módulos → Pílula de rede com só "Ícone"): mesmo clique da pílula
               QuickButton {
                 id: netBtn
@@ -971,7 +990,7 @@ Scope {
       PanelWindow {
         id: popupLayer
         screen: barWin.modelData
-        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible || mediaPopup.visible || pomoPopup.visible || settingsPopup.visible
+        visible: barWin.openPopup !== "" || calPopup.visible || volPopup.visible || netPopup.visible || updPopup.visible || weatherPopup.visible || cpuPopup.visible || ramPopup.visible || gpuPopup.visible || notifPopup.visible || mediaPopup.visible || pomoPopup.visible || settingsPopup.visible || wsLayoutPopup.visible
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -2259,6 +2278,86 @@ Scope {
               theme: root.theme
               text: "󰄪 Abrir btop"
               onClicked: { barWin.openPopup = ""; Quickshell.execDetached(Config.btopCommand); }
+            }
+          }
+
+          // ---- Layout das janelas (wslayout/) — botão direito no indicador ----
+          BarPopup {
+            id: wsLayoutPopup
+            theme: root.theme
+            anchorItem: wsLayoutBtn
+            barWindow: barWin
+            popupWidth: 300
+            open: barWin.openPopup === "wslayout"
+            onCloseRequested: barWin.openPopup = ""
+            readonly property int ws: WsLayout.wsOfMonitor(barWin.modelData.name)
+            readonly property string cur: WsLayout.layoutOfMonitor(barWin.modelData.name)
+
+            Text {
+              width: parent.width
+              text: "Layout do workspace " + wsLayoutPopup.ws
+              color: root.theme.accentPrimary
+              font.pixelSize: 12
+              font.bold: true
+              font.family: root.font
+            }
+            Repeater {
+              model: WsLayout.order
+              Rectangle {
+                id: wsRow
+                required property string modelData
+                readonly property bool sel: wsLayoutPopup.cur === modelData
+                width: parent.width
+                height: 44
+                radius: 10
+                color: sel ? Qt.tint(root.theme.bgSurface, Qt.rgba(root.theme.accentPrimary.r, root.theme.accentPrimary.g, root.theme.accentPrimary.b, 0.22))
+                     : wsArea.containsMouse ? root.theme.bgSurface : "transparent"
+                Row {
+                  anchors.verticalCenter: parent.verticalCenter
+                  anchors.left: parent.left
+                  anchors.leftMargin: 10
+                  spacing: 12
+                  Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 22
+                    text: WsLayout.iconOf(wsRow.modelData)
+                    color: wsRow.sel ? root.theme.accentPrimary : root.theme.textSecondary
+                    font.pixelSize: 18
+                    font.family: Config.iconFont
+                  }
+                  Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                      text: WsLayout.nameOf(wsRow.modelData) + "  ·  " + wsRow.modelData + (wsRow.sel ? "  ✓" : "")
+                      color: root.theme.textPrimary
+                      font.pixelSize: 11
+                      font.bold: wsRow.sel
+                      font.family: root.font
+                    }
+                    Text {
+                      text: WsLayout.info[wsRow.modelData] ? WsLayout.info[wsRow.modelData].desc : ""
+                      color: root.theme.textMuted
+                      font.pixelSize: 9
+                      font.family: root.font
+                    }
+                  }
+                }
+                MouseArea {
+                  id: wsArea
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: { WsLayout.set(wsRow.modelData, wsLayoutPopup.ws); barWin.openPopup = ""; }
+                }
+              }
+            }
+            Text {
+              width: parent.width
+              wrapMode: Text.WordWrap
+              text: "SUPER+TAB próximo · SUPER+SHIFT+TAB anterior · vale só pra este workspace (o hyprctl reload volta ao padrão)"
+              color: root.theme.textMuted
+              font.pixelSize: 9
+              font.family: root.font
             }
           }
 

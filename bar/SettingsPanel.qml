@@ -139,6 +139,12 @@ Column {
         { key: "showBattery", label: "Bateria", desc: "Porcentagem e tempo restante; só aparece se o PC tiver bateria", ic: "󰁹", col: "accentGreen" },
         { key: "batteryWarn", label: "Aviso de bateria baixa", desc: "Notificação em 20% e em 10%", ic: "󰂃", col: "accentRed" }
       ]},
+      { title: "Layout das janelas", items: [
+        { key: "showWsLayout", label: "Indicador na barra", desc: "Ícone do layout do workspace; clique troca, botão direito escolhe", ic: "󰕴", col: "accentPrimary" },
+        { key: "wsLayoutName", label: "Nome no indicador", desc: "Mostra o nome curto (ESP, MES, ROL, UMA) ao lado do ícone", ic: "󰗊", col: "accentPrimary" },
+        { key: "wsLayoutOsd", label: "Popup ao trocar o layout", desc: "Cartão rápido ao usar SUPER+TAB ou a barra", ic: "󰍹", col: "accentPrimary" },
+        { key: "wsLayoutOsdOnWorkspace", label: "Popup ao mudar de workspace", desc: "Também quando o workspace novo tem outro layout", ic: "󰍺", col: "textSecondary" }
+      ]},
       { title: "Teclado", items: [
         { key: "showLayout", label: "Layout do teclado", desc: "Indicador BR/US na barra; clique troca", ic: "\uf11c", col: "accentCyan" },
         { key: "layoutOsd", label: "Popup ao trocar o layout", desc: "Cartão rápido no meio da tela", ic: "󰌌", col: "accentCyan" }

@@ -48,6 +48,7 @@ Onde ficam as coisas que você costuma querer mudar:
 | `bar/BarSettings.qml` | Preferências do menu ⚙ (salvas em JSON, aplicadas ao vivo) |
 | `bar/Config.qml` | Fontes, intervalos, comandos e pasta de estado |
 | `bar/SystemInfo.qml` | CPU, RAM, temperatura, GPU, rede, disco, atualizações |
+| `wslayout/WsLayout.qml`, `wslayout/WsLayoutOSD.qml` | Layout das janelas por workspace (dwindle/master/scrolling/monocle): estado, indicador e OSD |
 | `battery/Battery.qml`, `battery/BatteryWarn.qml` | Bateria via UPower (pílula na barra) e aviso de bateria baixa |
 | `dock/Dock.qml`, `dock/DockState.qml` | Dock de apps (fixados em `dock.json`, auto-ocultar) |
 | `bar/NetSpeed.qml` | Velocidade da rede (↓/↑), gráfico de 60 s e totais (`/proc/net/dev`) |
@@ -143,6 +144,25 @@ Barra de apps embaixo da tela, toda na pasta `dock/` (`Dock.qml` = janela/visual
 - **Remover de vez:** `git revert <hash do commit da dock>` (ou apague a pasta `dock/` e as duas linhas marcadas
   "Dock" no `shell.qml`; as opções `dock*` em `bar/BarSettings.qml`/`SettingsPanel.qml` podem ficar).
   O arquivo `~/.local/state/quickshell/dock.json` pode ser apagado depois.
+
+## Layout das janelas (SUPER+TAB)
+Tudo na pasta `wslayout/` (`WsLayout.qml` = estado e ações, `WsLayoutOSD.qml` = popup rápido), no mesmo
+estilo do layout de teclado (BR/US).
+- No Hyprland 0.57 o layout é **por workspace** (workspace rule). Padrão: `general.layout = "dwindle"`.
+  Layouts: **Espiral** (dwindle), **Mestre** (master), **Rolagem** (scrolling), **Tela única** (monocle).
+- Trocar: **SUPER+TAB** (próximo) / **SUPER+SHIFT+TAB** (anterior) no `hypr/config/binds.lua` (ordem:
+  scrolling → dwindle → master → monocle, a mesma de `order` no `WsLayout.qml`).
+- Indicador na barra (grupo de ícones, ao lado do BR/US), mostra o layout do workspace **daquele monitor**:
+  esquerdo = próximo, meio = anterior, direito = menu pra escolher (com descrição de cada um).
+- OSD: aparece ao trocar o layout. Opcional: também ao ir pra um workspace com layout diferente
+  (desligado por padrão, pra não aparecer toda hora).
+- ⚙ → Módulos → Layout das janelas: indicador, nome curto (ESP/MES/ROL/UMA), popup ao trocar, popup ao mudar de workspace.
+- Como o Quickshell fica sabendo: os binds mandam `hl.dsp.event("wslayout>>nome")` (evento `custom` no socket)
+  e o `WsLayout.qml` relê `hyprctl workspaces -j` nos eventos de workspace/monitor. Trocar por
+  `hyprctl eval` à mão sem esse evento só atualiza a barra na próxima troca de workspace/janela.
+- `hyprctl reload` volta todos os workspaces pro padrão (é assim que o Hyprland trata as regras criadas na hora).
+- **Remover de vez:** `git revert <hash do commit>` (ou apague a pasta `wslayout/`, as duas linhas "wslayout"
+  do `shell.qml`, o `import "../wslayout"`, o `wsLayoutBtn` e o `wsLayoutPopup` no `bar/Bar.qml`).
 
 ## Bateria (notebook)
 Tudo na pasta `battery/` (`Battery.qml` = dados do UPower, `BatteryWarn.qml` = aviso).

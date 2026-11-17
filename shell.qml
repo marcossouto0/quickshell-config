@@ -25,6 +25,7 @@ import "gameoverlay"     // Overlay pra jogos — pra remover: apague esta linha
 import "idle-inhibitor"
 import "overview"
 import "controlcenter"
+import "wslayout"        // Layout das janelas (OSD + indicador) — pra remover: apague esta linha, a "WsLayoutOSD {", o indicador/menu no bar/Bar.qml e a pasta wslayout/
 import "battery"         // Bateria (notebook) — pra remover: apague esta linha, a "BatteryWarn {", a pílula no bar/Bar.qml e a pasta battery/
 import "dock"            // Dock — pra remover: apague esta linha, a linha "Dock {" abaixo e a pasta dock/
 
@@ -39,6 +40,7 @@ Scope {
   OSD { theme: ts.theme }
   ClipboardPanel { theme: ts.theme }   // Área de transferência (clipboard/) — ver README
   LayoutOSD { theme: ts.theme }
+  WsLayoutOSD { theme: ts.theme }   // Layout das janelas (wslayout/) — ver README
   Overview { theme: ts.theme }
   ControlCenter { theme: ts.theme }
   BatteryWarn { theme: ts.theme }   // Aviso de bateria baixa (battery/) — ver README "Bateria"
